@@ -1,0 +1,14 @@
+[
+  {
+    "name": "key_sorting_and_nested_objects",
+    "input": { "z": 1, "a": { "d": "hello", "b": [true, false, null, 3.0] } },
+    "expected_canonical": "{\"a\":{\"b\":[true,false,null,3],\"d\":\"hello\"},\"z\":1}",
+    "expected_sha256": "eee72d541d88d8a8c490513937ad9d0872cf4f77f57d228bb4bc7169cf25a21d"
+  },
+  {
+    "name": "negative_zero_and_unicode_and_float",
+    "input": { "ar": "غرفة معيشة", "neg_zero": -0.0, "exp": 1e-5, "big": 100.0 },
+    "expected_canonical": "{\"ar\":\"غرفة معيشة\",\"big\":100,\"exp\":0.00001,\"neg_zero\":0}",
+    "expected_sha256": "106b4b554c0367f3622d3799fb43e0a891a9b389e27fc0ebe3d53c79a817c5db"
+  }
+]

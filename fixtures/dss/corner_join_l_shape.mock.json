@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "description": "L-shaped corner join test fixture proving centerline bbox [0,0] vs negative outer wall face overhang (-t/2) under CORNER_EXTERIOR_SQUARE_CAP.",
+  "corner_join_rule": "CORNER_EXTERIOR_SQUARE_CAP",
+  "walls": [
+    {
+      "wall_id": "wall_a_horizontal",
+      "geometry_type": "centerline_pair",
+      "start_xy": [0.0, 0.0],
+      "end_xy": [4.0, 0.0],
+      "thickness_m": 0.25,
+      "height_m": 3.0
+    },
+    {
+      "wall_id": "wall_b_vertical",
+      "geometry_type": "centerline_pair",
+      "start_xy": [0.0, 0.0],
+      "end_xy": [0.0, 3.5],
+      "thickness_m": 0.2,
+      "height_m": 3.0
+    }
+  ],
+  "expected_centerline_bbox": { "min_x": 0.0, "min_y": 0.0, "max_x": 4.0, "max_y": 3.5 },
+  "expected_outer_face_bbox": { "min_x": -0.1, "min_y": -0.125, "max_x": 4.0, "max_y": 3.5 },
+  "expected_corner_cap_polygon_xy": [
+    [-0.1, -0.125],
+    [0.1, -0.125],
+    [0.1, 0.125],
+    [-0.1, 0.125],
+    [-0.1, -0.125]
+  ]
+}

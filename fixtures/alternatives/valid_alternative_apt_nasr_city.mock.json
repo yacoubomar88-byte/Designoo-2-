@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "alternative_id": "9f2a14c0-7a3e-4b2f-9d1a-a00000000001",
+  "organization_id": "9f2a14c0-7a3e-4b2f-9d1a-f00000000001",
+  "project_id": "9f2a14c0-7a3e-4b2f-9d1a-200000000001",
+  "dss_id": "9f2a14c0-7a3e-4b2f-9d1a-100000000001",
+  "dss_sha256": "c47e1b870f59361e4d3febed4acceaf07d379ea9c1005130315c672bc8d54731",
+  "room_id": "room_living_01",
+  "room_type": "living_dining",
+  "planner_room_status": "PLANNED",
+  "name": "Balanced Reception Layout A",
+  "strategy": "balanced",
+  "rules_version": "1.0.0",
+  "rule_validation_passed": true,
+  "rule_report": [
+    { "rule_code": "CONTAINMENT", "passed": true, "measured_value": 1.0, "required_threshold": 1.0, "message": "100% of placements contained inside room_living_01 boundary." },
+    { "rule_code": "NO_OVERLAP", "passed": true, "measured_value": 0, "required_threshold": 0, "message": "Zero pairwise footprint intersections." },
+    { "rule_code": "DOOR_SWING_EXCLUSION", "passed": true, "measured_value": 1.45, "required_threshold": 0.3, "message": "Nearest furniture to door_01 swing zone is 1.45m." },
+    { "rule_code": "CIRCULATION_PATH", "passed": true, "measured_value": 1.15, "required_threshold": 0.8, "message": "Minimum primary corridor width is 1.15m (>= 0.80m)." },
+    { "rule_code": "SERVICE_CLEARANCE", "passed": true, "measured_value": 0.85, "required_threshold": 0.8, "message": "Front clearance in front of SOFA_MOD_001 is 0.85m." },
+    { "rule_code": "WINDOW_LIGHTING", "passed": true, "measured_value": 0.82, "required_threshold": 1.05, "message": "Sofa height 0.82m does not obstruct win_01 (sill 0.90m)." }
+  ],
+  "approval_status": "approved",
+  "approved_by_user_id": "9f2a14c0-7a3e-4b2f-9d1a-900000000001",
+  "approved_at": "2026-12-11T10:30:00Z",
+  "is_mock_fixture": true,
+  "placements": [
+    {
+      "placement_id": "plc_sofa_01",
+      "asset_id": "9f2a14c0-7a3e-4b2f-9d1a-500000000001",
+      "sku": "SOFA_MOD_001",
+      "instance_name": "Living_Sofa_01",
+      "room_id": "room_living_01",
+      "asset_storage_key": "assets/sofas/SOFA_MOD_001.glb",
+      "asset_format": "glb",
+      "transform": {
+        "position_xyz": [2.8, 2.5, 0.0],
+        "rotation_euler_deg": [0.0, 0.0, 90.0],
+        "scale_xyz": [1, 1, 1]
+      },
+      "material_slot_overrides": {
+        "mat_primary_fabric": "mat_linen_beige"
+      },
+      "clearance_status": "valid"
+    }
+  ],
+  "created_at": "2026-12-11T10:25:00Z"
+}

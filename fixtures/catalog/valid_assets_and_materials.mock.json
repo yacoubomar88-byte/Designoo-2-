@@ -1,0 +1,159 @@
+{
+  "materials": [
+    {
+      "schema_version": "1.0.0",
+      "registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000001",
+      "material_code": "MAT_PLASTER_WARM_WHITE",
+      "name": "Warm Matte Interior Plaster",
+      "category": "plaster",
+      "base_color_hex": "#F2EFE9",
+      "roughness": 0.85,
+      "metallic": 0.0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "albedo_texture_sha256": null,
+      "normal_texture_sha256": null,
+      "uv_scale": 1.0,
+      "license": "DESIGNOO-InHouse-CC0",
+      "validation_status": "approved",
+      "commercial_approved": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000002",
+      "material_code": "MAT_WOOD_OAK_FLOOR",
+      "name": "Natural Engineered Oak",
+      "category": "wood",
+      "base_color_hex": "#B8926A",
+      "roughness": 0.45,
+      "metallic": 0.0,
+      "albedo_texture_key": "textures/wood/oak_albedo_2k.png",
+      "normal_texture_key": "textures/wood/oak_normal_2k.png",
+      "albedo_texture_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "normal_texture_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "uv_scale": 1.5,
+      "license": "DESIGNOO-InHouse-CC0",
+      "validation_status": "approved",
+      "commercial_approved": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000003",
+      "material_code": "MAT_WALNUT_FRAME",
+      "name": "Walnut Wood Frame",
+      "category": "wood",
+      "base_color_hex": "#5C4033",
+      "roughness": 0.4,
+      "metallic": 0.0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "albedo_texture_sha256": null,
+      "normal_texture_sha256": null,
+      "uv_scale": 1.0,
+      "license": "DESIGNOO-InHouse-CC0",
+      "validation_status": "approved",
+      "commercial_approved": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000004",
+      "material_code": "MAT_LINEN_BEIGE",
+      "name": "Woven Linen Beige",
+      "category": "fabric",
+      "base_color_hex": "#D9CFC1",
+      "roughness": 0.88,
+      "metallic": 0.0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "albedo_texture_sha256": null,
+      "normal_texture_sha256": null,
+      "uv_scale": 2.0,
+      "license": "DESIGNOO-InHouse-CC0",
+      "validation_status": "approved",
+      "commercial_approved": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z"
+    }
+  ],
+  "assets": [
+    {
+      "schema_version": "1.0.0",
+      "asset_id": "9f2a14c0-7a3e-4b2f-9d1a-500000000001",
+      "sku": "SOFA_MOD_001",
+      "name": "3-Seater Modern Linen Sofa",
+      "category": "sofa",
+      "style_tags": ["modern", "contemporary"],
+      "room_types": ["living", "living_dining"],
+      "dimensions_cm": { "width_cm": 220, "depth_cm": 95, "height_cm": 82 },
+      "coordinate_convention": { "origin": "bottom_center", "forward_axis": "+Y", "up_axis": "+Z", "units": "meters", "applied_scale": [1, 1, 1] },
+      "clearance_rules_cm": { "front_cm": 80, "left_cm": 15, "right_cm": 15, "back_cm": 5, "requires_wall_back": false },
+      "editable_materials": [
+        { "slot_name": "mat_primary_fabric", "display_label": "Upholstery", "default_registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000004" }
+      ],
+      "files": {
+        "blend": { "storage_key": "assets/sofas/SOFA_MOD_001.blend", "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "size_bytes": 1024000 },
+        "glb": { "storage_key": "assets/sofas/SOFA_MOD_001.glb", "sha256": "4444444444444444444444444444444444444444444444444444444444444444", "size_bytes": 512000 },
+        "fbx": { "storage_key": "assets/sofas/SOFA_MOD_001.fbx", "sha256": "5555555555555555555555555555555555555555555555555555555555555555", "size_bytes": 620000 },
+        "svg_2d": { "storage_key": "assets/sofas/SOFA_MOD_001.svg", "sha256": "6666666666666666666666666666666666666666666666666666666666666666", "size_bytes": 4200 }
+      },
+      "source_type": "in_house_modeled",
+      "author": "Member 4 — Interior Design Lead",
+      "license": "DESIGNOO-Proprietary",
+      "validation_status": "approved",
+      "approval_audit": {
+        "reviewer_id": "9f2a14c0-7a3e-4b2f-9d1a-900000000001",
+        "reviewed_at": "2026-12-05T12:00:00Z",
+        "gates": [
+          { "gate_id": "GATE_1_TRANSFORM", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g1.json", "tool_used": "blender_inspect", "blender_version": "4.2.3" },
+          { "gate_id": "GATE_2_DIMENSIONS", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g2.json", "tool_used": "blender_inspect", "blender_version": "4.2.3" },
+          { "gate_id": "GATE_3_TOPOLOGY", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g3.json", "tool_used": "blender_inspect", "blender_version": "4.2.3" },
+          { "gate_id": "GATE_4_MATERIALS_UV", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g4.json", "tool_used": "blender_inspect", "blender_version": "4.2.3" },
+          { "gate_id": "GATE_5_GLB_FBX_PARITY", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g5.json", "tool_used": "threejs+3dsmax", "blender_version": "4.2.3" },
+          { "gate_id": "GATE_6_LEGAL_OWNERSHIP", "passed": true, "evidence_ref": "qa/SOFA_MOD_001/g6.pdf", "tool_used": "manual_review", "blender_version": "4.2.3" }
+        ]
+      },
+      "revocation": null,
+      "commercial_approved": true,
+      "is_active": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-05T12:00:00Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "asset_id": "9f2a14c0-7a3e-4b2f-9d1a-500000000099",
+      "sku": "SOFA_DEV_PLACEHOLDER_99",
+      "name": "Dev Placeholder Sofa (Unapproved)",
+      "category": "sofa",
+      "style_tags": ["modern"],
+      "room_types": ["living"],
+      "dimensions_cm": { "width_cm": 200, "depth_cm": 90, "height_cm": 80 },
+      "coordinate_convention": { "origin": "bottom_center", "forward_axis": "+Y", "up_axis": "+Z", "units": "meters", "applied_scale": [1, 1, 1] },
+      "clearance_rules_cm": { "front_cm": 80, "left_cm": 15, "right_cm": 15, "back_cm": 5, "requires_wall_back": false },
+      "editable_materials": [
+        { "slot_name": "mat_primary_fabric", "display_label": "Fabric", "default_registry_material_id": "9f2a14c0-7a3e-4b2f-9d1a-600000000004" }
+      ],
+      "files": {
+        "blend": { "storage_key": "assets/dev/SOFA_DEV_PLACEHOLDER_99.blend", "sha256": "7777777777777777777777777777777777777777777777777777777777777777", "size_bytes": 120000 },
+        "glb": { "storage_key": "assets/dev/SOFA_DEV_PLACEHOLDER_99.glb", "sha256": "8888888888888888888888888888888888888888888888888888888888888888", "size_bytes": 80000 },
+        "fbx": { "storage_key": "assets/dev/SOFA_DEV_PLACEHOLDER_99.fbx", "sha256": "9999999999999999999999999999999999999999999999999999999999999999", "size_bytes": 90000 },
+        "svg_2d": { "storage_key": "assets/dev/SOFA_DEV_PLACEHOLDER_99.svg", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "size_bytes": 1000 }
+      },
+      "source_type": "internal_dev_placeholder",
+      "author": "Internal Dev",
+      "license": "Internal-Test-Only",
+      "validation_status": "draft",
+      "approval_audit": null,
+      "revocation": null,
+      "commercial_approved": false,
+      "is_active": true,
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-01T09:00:00Z"
+    }
+  ]
+}

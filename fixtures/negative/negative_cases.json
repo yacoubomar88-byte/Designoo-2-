@@ -1,0 +1,308 @@
+{
+  "schema_negative_cases": [
+    {
+      "case_id": "NEG-FMT-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Malformed UUID fails format validation",
+      "mutation": { "path": "dss_id", "value": "not-a-valid-uuid" }
+    },
+    {
+      "case_id": "NEG-FMT-02",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Malformed RFC 3339 date-time fails format validation (ajv-formats / rfc3339-validator)",
+      "mutation": { "path": "units.confirmed_at", "value": "2026-13-45T99:00:00Z" }
+    },
+    {
+      "case_id": "NEG-BND-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Out-of-range wall thickness (< 0.05 m)",
+      "mutation": { "path": "walls.0.thickness_m.value", "value": 0.01 }
+    },
+    {
+      "case_id": "NEG-BND-02",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Out-of-range door height (< 1.8 m)",
+      "mutation": { "path": "doors.0.height_m.value", "value": 1.2 }
+    },
+    {
+      "case_id": "NEG-BND-03",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Out-of-range window sill height (> 2.5 m)",
+      "mutation": { "path": "windows.0.sill_height_m.value", "value": 3.0 }
+    },
+    {
+      "case_id": "NEG-UNIT-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Negative $INSUNITS code rejected by schema",
+      "mutation": { "path": "units.detected_dxf_insunits", "value": -1 }
+    },
+    {
+      "case_id": "NEG-UNIT-02",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "Unsupported $INSUNITS code 14 mismatched with detected_unit_label='m' fails schema",
+      "mutation": { "path": "units.detected_dxf_insunits", "value": 14 }
+    },
+    {
+      "case_id": "NEG-MOCK-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "parser_engine=mock_fixture with is_mock_fixture=false rejected",
+      "mutation": { "path": "source_metadata.is_mock_fixture", "value": false }
+    },
+    {
+      "case_id": "NEG-MOCK-02",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "parser_engine=ezdxf with is_mock_fixture=true rejected",
+      "mutation": { "path": "source_metadata.parser_engine", "value": "ezdxf" }
+    },
+    {
+      "case_id": "NEG-WALL-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "centerline_pair wall containing polygon_xy rejected",
+      "mutation": { "path": "walls.0.polygon_xy", "value": [[0, 0], [6.4, 0], [6.4, 0.25], [0, 0.25], [0, 0]] }
+    },
+    {
+      "case_id": "NEG-WALL-02",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "closed_polyline wall missing polygon_xy rejected",
+      "mutation": { "path": "walls.3.polygon_xy", "delete": true }
+    },
+    {
+      "case_id": "NEG-COL-01",
+      "target_schema": "dss",
+      "expected_layer": "schema",
+      "description": "rectangular column with diameter_m rejected",
+      "mutation": {
+        "path": "columns.0.dimensions.diameter_m",
+        "value": {
+          "value": 0.4,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "9f2a14c0-7a3e-4b2f-9d1a-900000000001",
+          "confirmed_at": "2026-12-11T10:19:50Z",
+          "confirmation_event_id": "9f2a14c0-7a3e-4b2f-9d1a-800000000099"
+        }
+      }
+    },
+    {
+      "case_id": "NEG-OPEN-01",
+      "target_schema": "manifest",
+      "expected_layer": "schema",
+      "description": "Door opening containing window-only sill_height_m rejected",
+      "mutation": {
+        "path": "architecture.openings.0.sill_height_m",
+        "value": {
+          "value": 0.9,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "9f2a14c0-7a3e-4b2f-9d1a-900000000001",
+          "confirmed_at": "2026-12-11T10:19:30Z",
+          "confirmation_event_id": "9f2a14c0-7a3e-4b2f-9d1a-800000000098"
+        }
+      }
+    },
+    {
+      "case_id": "NEG-KEY-01",
+      "target_schema": "manifest",
+      "expected_layer": "schema",
+      "description": "Path traversal in asset_storage_key rejected",
+      "mutation": { "path": "assets_manifest.0.asset_storage_key", "value": "assets/../secrets/key.glb" }
+    },
+    {
+      "case_id": "NEG-KEY-02",
+      "target_schema": "manifest",
+      "expected_layer": "schema",
+      "description": "External URL in albedo_texture_key rejected",
+      "mutation": { "path": "materials_library.mat_wood_oak_floor.albedo_texture_key", "value": "https://evil.example.com/tex.png" }
+    },
+    {
+      "case_id": "NEG-CAM-GT5",
+      "target_schema": "manifest",
+      "expected_layer": "schema",
+      "description": "More than 5 cameras rejected by schema",
+      "mutation": {
+        "path": "cameras",
+        "append_copies_to_length": 6
+      }
+    }
+  ],
+  "semantic_negative_cases": [
+    {
+      "case_id": "NEG-SEM-01A",
+      "target": "dss",
+      "expected_rule": "SEM-01",
+      "description": "Unclosed room boundary ring rejected",
+      "mutation": { "path": "rooms.0.boundary.boundary_polygon_xy.4", "value": [0.5, 0.5] }
+    },
+    {
+      "case_id": "NEG-SEM-01B",
+      "target": "dss",
+      "expected_rule": "SEM-01",
+      "description": "Self-intersecting bowtie room polygon rejected",
+      "mutation": {
+        "path": "rooms.0.boundary.boundary_polygon_xy",
+        "value": [[0.125, 0.125], [6.325, 4.725], [6.325, 0.125], [0.125, 4.725], [0.125, 0.125]]
+      }
+    },
+    {
+      "case_id": "NEG-SEM-02",
+      "target": "dss",
+      "expected_rule": "SEM-02",
+      "description": "Zero-length wall rejected",
+      "mutation": { "path": "walls.1.end_xy", "value": [6.4, 0.0] }
+    },
+    {
+      "case_id": "NEG-SEM-03",
+      "target": "dss",
+      "expected_rule": "SEM-03",
+      "description": "Opening offset exceeding host wall length rejected",
+      "mutation": { "path": "doors.0.offset_along_wall_m", "value": 6.2 }
+    },
+    {
+      "case_id": "NEG-SEM-03B",
+      "target": "dss",
+      "expected_rule": "SEM-03B",
+      "description": "Opening hosted on closed_polyline wall rejected",
+      "mutation": { "path": "windows.0.host_wall_id", "value": "wall_north" }
+    },
+    {
+      "case_id": "NEG-SEM-04A",
+      "target": "dss",
+      "expected_rule": "SEM-04",
+      "description": "Window sill height >= head height rejected",
+      "mutation": { "path": "windows.0.sill_height_m.value", "value": 2.3 }
+    },
+    {
+      "case_id": "NEG-SEM-04B",
+      "target": "dss",
+      "expected_rule": "SEM-04",
+      "description": "Door height exceeding host wall height rejected",
+      "mutation": { "path": "doors.0.height_m.value", "value": 3.2 }
+    },
+    {
+      "case_id": "NEG-SEM-06A",
+      "target": "dss",
+      "expected_rule": "SEM-06",
+      "description": "Broken host_wall_id reference rejected",
+      "mutation": { "path": "doors.0.host_wall_id", "value": "wall_does_not_exist" }
+    },
+    {
+      "case_id": "NEG-SEM-06B",
+      "target": "manifest",
+      "expected_rule": "SEM-06",
+      "description": "Missing material_id in materials_library rejected",
+      "mutation": { "path": "architecture.walls.0.material_id", "value": "mat_missing" }
+    },
+    {
+      "case_id": "NEG-SEM-07A",
+      "target": "dss",
+      "expected_rule": "SEM-07",
+      "description": "human_confirmed=true with null host_wall_id rejected",
+      "mutation": { "path": "doors.0.host_wall_id", "value": null }
+    },
+    {
+      "case_id": "NEG-SEM-07B",
+      "target": "dss",
+      "expected_rule": "SEM-07",
+      "description": "human_confirmed=true with unconfirmed wall height rejected",
+      "mutation": { "path": "walls.0.height_m.confirmed", "value": false }
+    },
+    {
+      "case_id": "NEG-SEM-08A",
+      "target": "manifest",
+      "expected_rule": "SEM-08",
+      "description": "Silently dropped DSS opening in Manifest rejected",
+      "mutation": { "path": "architecture.openings", "pop": true }
+    },
+    {
+      "case_id": "NEG-SEM-08B",
+      "target": "manifest",
+      "expected_rule": "SEM-08",
+      "description": "Duplicated DSS wall in Manifest rejected",
+      "mutation": { "path": "architecture.walls", "duplicate_first": true }
+    },
+    {
+      "case_id": "NEG-SEM-09A",
+      "target": "manifest",
+      "expected_rule": "SEM-09",
+      "worker_env": "pilot",
+      "description": "1 camera in pilot mode rejected",
+      "mutation": { "path": "cameras", "slice_to": 1 }
+    },
+    {
+      "case_id": "NEG-SEM-09B",
+      "target": "manifest",
+      "expected_rule": "SEM-09",
+      "worker_env": "production",
+      "description": "2 cameras in production mode rejected",
+      "mutation": { "path": "cameras", "slice_to": 2 }
+    },
+    {
+      "case_id": "NEG-SEM-09C",
+      "target": "manifest",
+      "expected_rule": "SEM-09",
+      "worker_env": "dev",
+      "description": "Camera referencing unknown room_id rejected",
+      "mutation": { "path": "cameras.0.room_id", "value": "room_unknown" }
+    },
+    {
+      "case_id": "NEG-SEM-11",
+      "target": "dss",
+      "expected_rule": "SEM-11",
+      "description": "Element confirmation_status='confirmed' while column depth_m.confirmed=false rejected",
+      "mutation": { "path": "columns.0.dimensions.depth_m.confirmed", "value": false }
+    },
+    {
+      "case_id": "NEG-SEM-12A",
+      "target": "dss",
+      "expected_rule": "SEM-12",
+      "description": "geometry_validation.confirmed_at earlier than element confirmed_at rejected",
+      "mutation": { "path": "geometry_validation.confirmed_at", "value": "2026-12-11T10:10:00Z" }
+    },
+    {
+      "case_id": "NEG-SEM-12B",
+      "target": "dss",
+      "expected_rule": "SEM-12",
+      "description": "geometry_validation.metrics.wall_count mismatch with walls.length rejected",
+      "mutation": { "path": "geometry_validation.metrics.wall_count", "value": 99 }
+    },
+    {
+      "case_id": "NEG-SEM-13",
+      "target": "dss",
+      "expected_rule": "SEM-13",
+      "description": "Wall centerline extending into negative bbox origin rejected",
+      "mutation": { "path": "walls.0.start_xy", "value": [0.0, -0.125] }
+    },
+    {
+      "case_id": "NEG-SEM-14",
+      "target": "manifest",
+      "expected_rule": "SEM-14",
+      "description": "dss_storage_key not matching dss/{project_id}/{dss_id}.json rejected",
+      "mutation": { "path": "provenance_trace.dss_storage_key", "value": "dss/00000000-0000-0000-0000-000000000000/9f2a14c0-7a3e-4b2f-9d1a-100000000001.json" }
+    },
+    {
+      "case_id": "NEG-SEM-15A",
+      "target": "manifest",
+      "expected_rule": "SEM-15",
+      "description": "Tampered furniture placement position vs authoritative alternative rejected",
+      "mutation": { "path": "assets_manifest.0.transform.position_xyz.0", "value": 4.9 }
+    },
+    {
+      "case_id": "NEG-SEM-15B",
+      "target": "alternative",
+      "expected_rule": "SEM-15",
+      "description": "Authoritative alternative with rule_validation_passed=false rejected",
+      "mutation": { "path": "rule_validation_passed", "value": false }
+    }
+  ]
+}

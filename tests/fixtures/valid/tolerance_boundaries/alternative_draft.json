@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "alternative_id": "77777777-7777-4777-8777-000000000014",
+  "organization_id": "11111111-1111-4111-8111-000000000001",
+  "project_id": "22222222-2222-4222-8222-000000000004",
+  "dss_id": "55555555-5555-4555-8555-000000000004",
+  "dss_sha256": "c5cfcb7b0621c3348f0dff6614aa779de514b0a6acfebcdcc97413060d36eb89",
+  "room_id": "room_large_tolerance",
+  "room_type": "living",
+  "planner_room_status": "PLANNED",
+  "name": "Dev Draft Living Layout",
+  "strategy": "balanced",
+  "rules_version": "1.0.0",
+  "rule_validation_passed": true,
+  "rule_report": [
+    {
+      "rule_code": "CONTAINMENT",
+      "passed": true,
+      "measured_value": 1,
+      "required_threshold": 1,
+      "message": "Draft alternative valid only in dev"
+    }
+  ],
+  "approval_status": "draft",
+  "approved_by_user_id": null,
+  "approved_at": null,
+  "is_mock_fixture": false,
+  "placements": [],
+  "created_at": "2026-12-10T14:21:00Z"
+}

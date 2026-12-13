@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "category": "manifest_semantic_errors",
+  "cases": [
+    {
+      "case_id": "MAN-SEM06-duplicate-light-id",
+      "description": "Duplicate interior_light light_id fails SEM-06",
+      "base_bundle": "apartment_multiroom_mm",
+      "worker_env": "production",
+      "ops": [
+        {
+          "path": "lighting.interior_lights",
+          "push": {
+            "light_id": "light_living_area",
+            "room_id": "room_living_dining",
+            "light_type": "POINT",
+            "position_xyz": [2.0, 2.0, 2.8],
+            "power_watts": 60,
+            "color_temp_k": 3000
+          }
+        }
+      ],
+      "expected": { "rule_id": "SEM-06", "error_code": "REFERENTIAL_INTEGRITY_ERROR" }
+    },
+    {
+      "case_id": "MAN-SEM06-missing-frame-material",
+      "description": "Opening referencing undefined frame_material_id fails SEM-06 MATERIAL_NOT_FOUND",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "architecture.openings.0.frame_material_id", "value": "mat_missing_ghost" }],
+      "expected": { "rule_id": "SEM-06", "error_code": "MATERIAL_NOT_FOUND" }
+    },
+    {
+      "case_id": "MAN-SEM08-tampered-wall-elevation",
+      "description": "Manifest negative wall base_elevation_m drifted from authoritative DSS fails SEM-08",
+      "base_bundle": "duplex_multifloor_negative_elev",
+      "worker_env": "production",
+      "ops": [{ "path": "architecture.walls.0.base_elevation_m", "value": -3.19 }],
+      "expected": { "rule_id": "SEM-08", "error_code": "MANIFEST_DSS_MISMATCH" }
+    },
+    {
+      "case_id": "MAN-SEM08-tampered-source-file-id",
+      "description": "Manifest provenance_trace.source_file_id drifted from DSS fails SEM-08",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "provenance_trace.source_file_id", "value": "44444444-4444-4444-8444-999999999999" }],
+      "expected": { "rule_id": "SEM-08", "error_code": "MANIFEST_DSS_MISMATCH" }
+    },
+    {
+      "case_id": "MAN-SEM08-tampered-manifest-uuidv5",
+      "description": "Tampered manifest_id UUIDv5 fails SEM-08",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "manifest_id", "value": "12345678-1234-5123-8123-123456789012" }],
+      "expected": { "rule_id": "SEM-08", "error_code": "MANIFEST_DSS_MISMATCH" }
+    },
+    {
+      "case_id": "MAN-SEM09-too-few-cameras-pilot",
+      "description": "Fewer than 3 cameras in pilot fails SEM-09 CAMERA_LIMIT_EXCEEDED",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "ops": [{ "path": "cameras", "pop": true }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_LIMIT_EXCEEDED" }
+    },
+    {
+      "case_id": "MAN-SEM09-too-many-cameras",
+      "description": "More than 5 cameras fails SEM-09 CAMERA_LIMIT_EXCEEDED",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "dev",
+      "ops": [
+        { "path": "cameras", "push": { "camera_id": "cam_extra_4", "name": "Cam_4", "room_id": "room_studio_main", "position_xyz": [1.5, 1.5, 1.5], "target_xyz": [2.3, 2.2, 0.9], "focal_length_mm": 24 } },
+        { "path": "cameras", "push": { "camera_id": "cam_extra_5", "name": "Cam_5", "room_id": "room_studio_main", "position_xyz": [2.0, 1.5, 1.5], "target_xyz": [2.3, 2.2, 0.9], "focal_length_mm": 24 } },
+        { "path": "cameras", "push": { "camera_id": "cam_extra_6", "name": "Cam_6", "room_id": "room_studio_main", "position_xyz": [2.5, 1.5, 1.5], "target_xyz": [2.3, 2.2, 0.9], "focal_length_mm": 24 } }
+      ],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_LIMIT_EXCEEDED" }
+    },
+    {
+      "case_id": "MAN-SEM09-camera-inside-hole",
+      "description": "Camera placed inside room structural shaft hole fails SEM-09",
+      "base_bundle": "apartment_multiroom_mm",
+      "worker_env": "production",
+      "ops": [{ "path": "cameras.0.position_xyz", "value": [2.1, 2.5, 1.55] }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_OUTSIDE_ROOM" }
+    },
+    {
+      "case_id": "MAN-SEM09-camera-global-z-in-basement",
+      "description": "Basement camera placed at ground-floor Z=1.55 fails floor-relative Z [-2.9, -0.5]",
+      "base_bundle": "duplex_multifloor_negative_elev",
+      "worker_env": "production",
+      "ops": [{ "path": "cameras.0.position_xyz.2", "value": 1.55 }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_OUTSIDE_ROOM" }
+    },
+    {
+      "case_id": "MAN-SEM09-camera-just-below-min-z",
+      "description": "Camera at floor.elevation + 0.299 m fails SEM-09",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [{ "path": "cameras.0.position_xyz.2", "value": 0.299 }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_OUTSIDE_ROOM" }
+    },
+    {
+      "case_id": "MAN-SEM09-camera-just-above-max-z",
+      "description": "Camera at floor.elevation + ceiling - 0.099 m fails SEM-09",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [{ "path": "cameras.1.position_xyz.2", "value": 2.901 }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_OUTSIDE_ROOM" }
+    },
+    {
+      "case_id": "MAN-SEM09-camera-unknown-room",
+      "description": "Camera referencing non-existent room_id fails SEM-09 CAMERA_OUTSIDE_ROOM",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "cameras.0.room_id", "value": "room_nonexistent" }],
+      "expected": { "rule_id": "SEM-09", "error_code": "CAMERA_OUTSIDE_ROOM" }
+    },
+    {
+      "case_id": "MAN-SEM10-path-traversal-model-storage-key",
+      "description": "Asset placement with '..' path traversal fails SEM-10 INVALID_STORAGE_KEY",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "dev",
+      "ops": [{ "path": "assets_manifest.0.asset_storage_key", "value": "assets/../secrets/key.glb" }],
+      "expected": { "rule_id": "SEM-10", "error_code": "INVALID_STORAGE_KEY" }
+    },
+    {
+      "case_id": "MAN-SEM14-dss-hash-mismatch",
+      "description": "Manifest provenance_trace.dss_sha256 mismatch fails SEM-14 DSS_HASH_MISMATCH",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "provenance_trace.dss_sha256", "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "DSS_HASH_MISMATCH" }
+    },
+    {
+      "case_id": "MAN-SEM15-alt-hash-mismatch",
+      "description": "Manifest provenance_trace.alternative_sha256 mismatch fails SEM-15 ALTERNATIVE_HASH_MISMATCH",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "provenance_trace.alternative_sha256", "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }],
+      "expected": { "rule_id": "SEM-15", "error_code": "ALTERNATIVE_HASH_MISMATCH" }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0.0",
+  "dss_id": "9f2a14c0-7a3e-4b2f-9d1a-100000000002",
+  "project_id": "9f2a14c0-7a3e-4b2f-9d1a-200000000002",
+  "floor_plan_id": "9f2a14c0-7a3e-4b2f-9d1a-300000000002",
+  "coordinate_system": {
+    "handedness": "right_handed",
+    "up_axis": "Z",
+    "floor_plane": "XY",
+    "internal_unit": "meters",
+    "origin_convention": "wall_centerline_bbox_min_corner_at_0_0_0",
+    "transformation": {
+      "source_coordinate_system": { "handedness": "right_handed", "up_axis": "Z", "floor_plane": "XY", "source_origin_xy": [0.0, 0.0] },
+      "source_units": null,
+      "scale_factor": null,
+      "rotation_deg": 0.0,
+      "rotation_convention": "ccw_positive_around_plus_z",
+      "translation_m": [0.0, 0.0],
+      "operation_order": "scale_then_rotate_z_then_translate",
+      "formula": "p_internal = scale * R(rotation_deg) * p_source + translation_m",
+      "inverse_formula": "p_source = (1 / scale) * R(-rotation_deg) * (p_internal - translation_m)",
+      "coordinates_already_internal": true
+    }
+  },
+  "units": {
+    "detected_dxf_insunits": 14,
+    "detected_unit_label": "unsupported",
+    "confirmed_unit_label": null,
+    "scale_factor_to_meters": null,
+    "unit_confirmation_required": true,
+    "unit_confirmed_by_human": false,
+    "confirmed_by_user_id": null,
+    "confirmed_at": null,
+    "confirmation_event_id": null
+  },
+  "source_metadata": {
+    "source_file_id": "9f2a14c0-7a3e-4b2f-9d1a-400000000002",
+    "original_filename": "Legacy_Decimeter_File.dxf",
+    "file_sha256": "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef1",
+    "dxf_version": "AC1027",
+    "parser_engine": "mock_fixture",
+    "is_mock_fixture": true,
+    "layer_mapping": { "A-WALL": "walls" }
+  },
+  "geometry_validation": {
+    "status": "needs_review",
+    "human_confirmed": false,
+    "confirmed_by_user_id": null,
+    "confirmed_at": null,
+    "metrics": {
+      "floor_count": 1,
+      "wall_count": 1,
+      "door_count": 0,
+      "window_count": 0,
+      "column_count": 0,
+      "room_count": 0,
+      "open_gap_count": 1,
+      "unmapped_entity_count": 0
+    },
+    "issues": [
+      {
+        "issue_id": "iss_unsupported_unit",
+        "severity": "error",
+        "code": "UNSUPPORTED_DXF_INSUNITS",
+        "message": "Raw $INSUNITS=14 (decimeters) is unsupported in MVP; human unit confirmation required.",
+        "affected_element_ids": [],
+        "suggested_resolution": "Confirm source units as mm, cm, or m.",
+        "resolved": false
+      }
+    ]
+  },
+  "floors": [
+    {
+      "floor_id": "floor_0",
+      "level_index": 0,
+      "elevation_m": 0.0,
+      "default_ceiling_height_m": { "value": 3.0, "confirmed": false, "value_source": "default_preset", "confirmed_by_user_id": null, "confirmed_at": null, "confirmation_event_id": null },
+      "slab_thickness_m": { "value": 0.15, "confirmed": false, "value_source": "default_preset", "confirmed_by_user_id": null, "confirmed_at": null, "confirmation_event_id": null },
+      "provenance": { "source": "mock_fixture", "confirmation_status": "unconfirmed", "confidence_score": 0.5 }
+    }
+  ],
+  "walls": [
+    {
+      "wall_id": "wall_01",
+      "floor_id": "floor_0",
+      "geometry_type": "centerline_pair",
+      "start_xy": [0.0, 0.0],
+      "end_xy": [4.0, 0.0],
+      "thickness_m": { "value": 0.2, "confirmed": false, "value_source": "default_preset", "confirmed_by_user_id": null, "confirmed_at": null, "confirmation_event_id": null },
+      "height_m": { "value": 3.0, "confirmed": false, "value_source": "default_preset", "confirmed_by_user_id": null, "confirmed_at": null, "confirmation_event_id": null },
+      "base_elevation_m": 0.0,
+      "layer_name": "A-WALL",
+      "provenance": { "source": "mock_fixture", "confirmation_status": "unconfirmed", "confidence_score": 0.5 }
+    }
+  ],
+  "doors": [],
+  "windows": [],
+  "columns": [],
+  "rooms": []
+}

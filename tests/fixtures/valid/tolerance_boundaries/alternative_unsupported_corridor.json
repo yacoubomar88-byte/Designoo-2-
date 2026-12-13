@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "alternative_id": "77777777-7777-4777-8777-000000000034",
+  "organization_id": "11111111-1111-4111-8111-000000000001",
+  "project_id": "22222222-2222-4222-8222-000000000004",
+  "dss_id": "55555555-5555-4555-8555-000000000004",
+  "dss_sha256": "c5cfcb7b0621c3348f0dff6614aa779de514b0a6acfebcdcc97413060d36eb89",
+  "room_id": "room_corridor_small",
+  "room_type": "corridor",
+  "planner_room_status": "NOT_SUPPORTED_IN_MVP",
+  "name": "Corridor Non-MVP Status Fixture (D-6 Valid Schema)",
+  "strategy": "balanced",
+  "rules_version": "1.0.0",
+  "rule_validation_passed": true,
+  "rule_report": [
+    {
+      "rule_code": "CONTAINMENT",
+      "passed": true,
+      "measured_value": 0,
+      "required_threshold": 0,
+      "message": "Corridor excluded from MVP furniture placement"
+    }
+  ],
+  "approval_status": "approved",
+  "approved_by_user_id": "88888888-8888-4888-8888-000000000001",
+  "approved_at": "2026-12-10T14:26:00Z",
+  "is_mock_fixture": false,
+  "placements": [],
+  "created_at": "2026-12-10T14:23:00Z"
+}

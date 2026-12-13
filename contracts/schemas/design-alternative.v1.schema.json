@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designoo.io/contracts/schemas/design-alternative.v1.schema.json",
+  "title": "DESIGNOO Space Planning Design Alternative v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "alternative_id",
+    "organization_id",
+    "project_id",
+    "dss_id",
+    "dss_sha256",
+    "room_id",
+    "room_type",
+    "planner_room_status",
+    "name",
+    "strategy",
+    "rules_version",
+    "rule_validation_passed",
+    "rule_report",
+    "approval_status",
+    "is_mock_fixture",
+    "placements",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "alternative_id": { "type": "string", "format": "uuid" },
+    "organization_id": { "type": "string", "format": "uuid" },
+    "project_id": { "type": "string", "format": "uuid" },
+    "dss_id": { "type": "string", "format": "uuid" },
+    "dss_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "room_id": { "type": "string", "minLength": 1 },
+    "room_type": { "$ref": "common.v1.schema.json#/$defs/RoomType" },
+    "planner_room_status": { "$ref": "common.v1.schema.json#/$defs/PlannerRoomStatus" },
+    "name": { "type": "string", "minLength": 1 },
+    "strategy": { "type": "string", "enum": ["balanced", "max_circulation", "cozy", "mock_fixture"] },
+    "rules_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "rule_validation_passed": { "type": "boolean" },
+    "rule_report": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_code", "passed", "measured_value", "required_threshold", "message"],
+        "properties": {
+          "rule_code": {
+            "type": "string",
+            "enum": [
+              "CONTAINMENT",
+              "NO_OVERLAP",
+              "DOOR_SWING_EXCLUSION",
+              "CIRCULATION_PATH",
+              "SERVICE_CLEARANCE",
+              "WINDOW_LIGHTING",
+              "MEP_CONSTRAINTS"
+            ]
+          },
+          "passed": { "type": "boolean" },
+          "measured_value": { "type": ["number", "string", "null"] },
+          "required_threshold": { "type": ["number", "string", "null"] },
+          "message": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "approval_status": { "type": "string", "enum": ["draft", "approved", "rejected"] },
+    "approved_by_user_id": { "type": ["string", "null"], "format": "uuid" },
+    "approved_at": { "type": ["string", "null"], "format": "date-time" },
+    "is_mock_fixture": { "type": "boolean" },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "placement_id",
+          "asset_id",
+          "sku",
+          "instance_name",
+          "room_id",
+          "asset_storage_key",
+          "asset_format",
+          "transform",
+          "material_slot_overrides",
+          "clearance_status"
+        ],
+        "properties": {
+          "placement_id": { "type": "string", "minLength": 1 },
+          "asset_id": { "type": "string", "format": "uuid" },
+          "sku": { "type": "string", "pattern": "^[A-Z0-9_\\-]+$" },
+          "instance_name": { "type": "string", "pattern": "^[A-Za-z0-9_\\-]+$" },
+          "room_id": { "type": "string", "minLength": 1 },
+          "asset_storage_key": { "$ref": "common.v1.schema.json#/$defs/ModelStorageKey" },
+          "asset_format": { "type": "string", "enum": ["blend", "glb"] },
+          "transform": { "$ref": "common.v1.schema.json#/$defs/PlacementTransform" },
+          "material_slot_overrides": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          },
+          "clearance_status": { "type": "string", "enum": ["valid", "warning", "invalid"] }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["planner_room_status"],
+        "properties": { "planner_room_status": { "const": "NOT_SUPPORTED_IN_MVP" } }
+      },
+      "then": {
+        "required": ["placements"],
+        "properties": { "placements": { "maxItems": 0 } }
+      }
+    },
+    {
+      "if": {
+        "required": ["planner_room_status"],
+        "properties": { "planner_room_status": { "const": "INFEASIBLE" } }
+      },
+      "then": {
+        "required": ["rule_validation_passed", "placements"],
+        "properties": {
+          "rule_validation_passed": { "const": false },
+          "placements": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["room_type"],
+        "properties": {
+          "room_type": { "not": { "$ref": "common.v1.schema.json#/$defs/MvpPlannerSupportedRoomType" } }
+        }
+      },
+      "then": {
+        "required": ["planner_room_status", "placements"],
+        "properties": {
+          "planner_room_status": { "const": "NOT_SUPPORTED_IN_MVP" },
+          "placements": { "maxItems": 0 }
+        }
+      }
+    }
+  ]
+}

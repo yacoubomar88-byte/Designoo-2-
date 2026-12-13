@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "category": "asset_and_approval_errors",
+  "cases": [
+    {
+      "case_id": "ASSET-01-registry-unreachable-pilot",
+      "description": "Missing assetRegistry in pilot fails closed with ASSET_REGISTRY_UNREACHABLE",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "omit_asset_registry": true,
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_REGISTRY_UNREACHABLE" }
+    },
+    {
+      "case_id": "ASSET-02-material-registry-unreachable-prod",
+      "description": "Missing materialRegistry in production fails closed with ASSET_REGISTRY_UNREACHABLE",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "omit_material_registry": true,
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_REGISTRY_UNREACHABLE" }
+    },
+    {
+      "case_id": "ASSET-03-asset-not-found",
+      "description": "Unknown asset_id missing from authoritative registry emits ASSET_NOT_FOUND",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "clear_asset_registry": true,
+      "expected": { "rule_id": "SEM-06", "error_code": "ASSET_NOT_FOUND" }
+    },
+    {
+      "case_id": "ASSET-04-inactive-approved-asset-prod",
+      "description": "Inactive but previously commercial_approved asset fails with ASSET_INACTIVE (D-1)",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "registry_asset_ops": [
+        { "asset_id": "b1000000-0000-4000-8000-000000000001", "path": "is_active", "value": false }
+      ],
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_INACTIVE" },
+      "forbidden_error_codes": ["ASSET_NOT_COMMERCIAL_APPROVED"]
+    },
+    {
+      "case_id": "ASSET-05-inactive-takes-precedence-over-unapproved",
+      "description": "Asset both is_active=false and commercial_approved=false emits ASSET_INACTIVE before ASSET_NOT_COMMERCIAL_APPROVED",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "registry_asset_ops": [
+        { "asset_id": "b1000000-0000-4000-8000-000000000001", "path": "is_active", "value": false },
+        { "asset_id": "b1000000-0000-4000-8000-000000000001", "path": "commercial_approved", "value": false }
+      ],
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_INACTIVE" },
+      "forbidden_error_codes": ["ASSET_NOT_COMMERCIAL_APPROVED"]
+    },
+    {
+      "case_id": "ASSET-06-revoked-asset-rejected-in-pilot",
+      "description": "Revoked active asset rejected with ASSET_NOT_COMMERCIAL_APPROVED in pilot",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "registry_asset_ops": [
+        { "asset_id": "b1000000-0000-4000-8000-000000000001", "path": "validation_status", "value": "revoked" },
+        { "asset_id": "b1000000-0000-4000-8000-000000000001", "path": "commercial_approved", "value": false },
+        {
+          "asset_id": "b1000000-0000-4000-8000-000000000001",
+          "path": "revocation",
+          "value": { "revoked_by": "88888888-8888-4888-8888-000000000001", "revoked_at": "2026-12-11T08:00:00Z", "reason": "License expired" }
+        }
+      ],
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_NOT_COMMERCIAL_APPROVED" }
+    },
+    {
+      "case_id": "ASSET-07-unapproved-material-rejected-in-prod",
+      "description": "Unapproved material in materialRegistry fails with ASSET_NOT_COMMERCIAL_APPROVED",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "registry_material_ops": [
+        { "registry_material_id": "a1000000-0000-4000-8000-000000000001", "path": "commercial_approved", "value": false }
+      ],
+      "expected": { "rule_id": "SEM-10", "error_code": "ASSET_NOT_COMMERCIAL_APPROVED" }
+    },
+    {
+      "case_id": "ASSET-08-sku-mismatch-vs-registry",
+      "description": "Manifest placement SKU mismatch vs authoritative registry triggers LAYOUT_INTEGRITY_MISMATCH",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "manifest_ops": [{ "path": "assets_manifest.0.sku", "value": "SOFA_FORGED_SKU" }],
+      "expected": { "rule_id": "SEM-10", "error_code": "LAYOUT_INTEGRITY_MISMATCH" }
+    },
+    {
+      "case_id": "ASSET-09-storage-key-mismatch-vs-registry",
+      "description": "Manifest placement asset_storage_key mismatch vs registry triggers INVALID_STORAGE_KEY",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "manifest_ops": [{ "path": "assets_manifest.0.asset_storage_key", "value": "assets/sofas/OTHER_MODEL.glb" }],
+      "expected": { "rule_id": "SEM-10", "error_code": "INVALID_STORAGE_KEY" }
+    },
+    {
+      "case_id": "ALT-10-rejected-alt-forbidden-in-dev",
+      "description": "Rejected DesignAlternative forbidden even in dev (ALTERNATIVE_NOT_APPROVED, D-1)",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "dev",
+      "alt_ops": [{ "path": "approval_status", "value": "rejected" }],
+      "expected": { "rule_id": "SEM-15", "error_code": "ALTERNATIVE_NOT_APPROVED" }
+    },
+    {
+      "case_id": "ALT-11-draft-alt-forbidden-in-pilot",
+      "description": "Draft DesignAlternative forbidden in pilot (ALTERNATIVE_NOT_APPROVED)",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "alt_ops": [{ "path": "approval_status", "value": "draft" }],
+      "expected": { "rule_id": "SEM-15", "error_code": "ALTERNATIVE_NOT_APPROVED" }
+    },
+    {
+      "case_id": "ALT-12-infeasible-alt-fails-sem15",
+      "description": "INFEASIBLE DesignAlternative rejected by SEM-15 LAYOUT_RULE_VALIDATION_FAILED",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "alt_ops": [
+        { "path": "planner_room_status", "value": "INFEASIBLE" },
+        { "path": "rule_validation_passed", "value": false }
+      ],
+      "expected": { "rule_id": "SEM-15", "error_code": "LAYOUT_RULE_VALIDATION_FAILED" }
+    },
+    {
+      "case_id": "ALT-13-not-supported-in-mvp-fails-sem15",
+      "description": "Non-renderable NOT_SUPPORTED_IN_MVP alternative rejected by SEM-15 LAYOUT_INTEGRITY_MISMATCH",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "alt_ops": [
+        { "path": "room_id", "value": "room_corridor_small" },
+        { "path": "room_type", "value": "corridor" },
+        { "path": "planner_room_status", "value": "NOT_SUPPORTED_IN_MVP" }
+      ],
+      "expected": { "rule_id": "SEM-15", "error_code": "LAYOUT_INTEGRITY_MISMATCH" }
+    }
+  ]
+}

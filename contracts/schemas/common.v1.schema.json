@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designoo.io/contracts/schemas/common.v1.schema.json",
+  "title": "DESIGNOO Canonical Shared Definitions v1.0",
+  "$defs": {
+    "RoomType": {
+      "type": "string",
+      "enum": [
+        "living",
+        "dining",
+        "living_dining",
+        "bedroom",
+        "master_bedroom",
+        "office",
+        "kitchen",
+        "bathroom",
+        "guest_bathroom",
+        "entrance",
+        "balcony",
+        "laundry",
+        "storage",
+        "corridor",
+        "reception",
+        "meeting_room",
+        "conference_room",
+        "retail",
+        "other"
+      ]
+    },
+    "MvpPlannerSupportedRoomType": {
+      "type": "string",
+      "enum": [
+        "living",
+        "dining",
+        "living_dining",
+        "bedroom",
+        "master_bedroom",
+        "office"
+      ]
+    },
+    "PlannerRoomStatus": {
+      "type": "string",
+      "enum": ["PLANNED", "NOT_SUPPORTED_IN_MVP", "INFEASIBLE"]
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "UNAUTHORIZED_WORKER_CLIENT",
+        "FORBIDDEN_TENANT_ACCESS",
+        "INVALID_MANIFEST_SCHEMA",
+        "UNCONFIRMED_PRODUCTION_GEOMETRY",
+        "MOCK_INPUT_FORBIDDEN_IN_PROD",
+        "DSS_HASH_MISMATCH",
+        "MANIFEST_DSS_MISMATCH",
+        "ALTERNATIVE_HASH_MISMATCH",
+        "LAYOUT_RULE_VALIDATION_FAILED",
+        "LAYOUT_INTEGRITY_MISMATCH",
+        "INVALID_STORAGE_KEY",
+        "ASSET_NOT_FOUND",
+        "ASSET_INACTIVE",
+        "ASSET_NOT_COMMERCIAL_APPROVED",
+        "ALTERNATIVE_NOT_APPROVED",
+        "MATERIAL_NOT_FOUND",
+        "REFERENTIAL_INTEGRITY_ERROR",
+        "UNSUPPORTED_HOST_WALL_GEOMETRY_TYPE",
+        "CAMERA_LIMIT_EXCEEDED",
+        "CAMERA_OUTSIDE_ROOM",
+        "NON_MANIFOLD_WALL_BOOLEAN",
+        "STAGE_TIMEOUT",
+        "QUEUE_TTL_EXPIRED",
+        "JOB_TIMEOUT",
+        "ASSET_REGISTRY_UNREACHABLE",
+        "STORAGE_TRANSIENT_ERROR",
+        "STORAGE_UPLOAD_FAILED",
+        "BLENDER_PROCESS_CRASH",
+        "OUT_OF_VRAM",
+        "WORKER_LEASE_EXPIRED",
+        "WORKER_LEASE_LOST",
+        "JOB_ALREADY_TERMINAL",
+        "IDEMPOTENCY_CONFLICT",
+        "BLENDER_WORKER_UNAVAILABLE",
+        "INTERNAL_ERROR"
+      ]
+    },
+    "ExpectedJobContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_id",
+        "project_id",
+        "version_id",
+        "alternative_id",
+        "dss_id",
+        "dss_schema_version"
+      ],
+      "properties": {
+        "organization_id": { "type": "string", "format": "uuid" },
+        "project_id": { "type": "string", "format": "uuid" },
+        "version_id": { "type": "string", "format": "uuid" },
+        "alternative_id": { "type": "string", "format": "uuid" },
+        "dss_id": { "type": "string", "format": "uuid" },
+        "dss_schema_version": { "type": "string", "const": "1.0.0" }
+      }
+    },
+    "Point2D": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Point3D": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ValueSource": {
+      "type": "string",
+      "enum": ["dxf_measured", "default_preset", "user_entered"]
+    },
+    "ConfirmationStatus": {
+      "type": "string",
+      "enum": ["unconfirmed", "confirmed", "flagged"]
+    },
+    "ConfirmedAuditProps": {
+      "type": "object",
+      "properties": {
+        "confirmed": { "type": "boolean" },
+        "value_source": { "$ref": "#/$defs/ValueSource" },
+        "confirmed_by_user_id": { "type": ["string", "null"], "format": "uuid" },
+        "confirmed_at": { "type": ["string", "null"], "format": "date-time" },
+        "confirmation_event_id": { "type": ["string", "null"], "format": "uuid" },
+        "bulk_action_id": { "type": ["string", "null"], "format": "uuid" }
+      },
+      "if": {
+        "required": ["confirmed"],
+        "properties": { "confirmed": { "const": true } }
+      },
+      "then": {
+        "properties": {
+          "confirmed_by_user_id": { "type": "string", "format": "uuid" },
+          "confirmed_at": { "type": "string", "format": "date-time" },
+          "confirmation_event_id": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "ConfirmedWallThicknessM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.05, "maximum": 1.2 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedWallHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 1.5, "maximum": 10.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedCeilingHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 2.0, "maximum": 10.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedSlabThicknessM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedDoorWidthM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.5, "maximum": 3.5 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedDoorHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 1.8, "maximum": 3.5 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedWindowWidthM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.3, "maximum": 6.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedWindowSillHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.0, "maximum": 2.5 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedWindowHeadHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 1.2, "maximum": 4.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedColumnDimM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0.15, "maximum": 2.5 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedColumnHeightM": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "confirmed", "value_source", "confirmed_by_user_id", "confirmed_at", "confirmation_event_id"],
+          "properties": {
+            "value": { "type": "number", "minimum": 1.5, "maximum": 10.0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ConfirmedDoorSwing": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "swing_direction",
+            "hinge_side",
+            "swing_angle_deg",
+            "confirmed",
+            "value_source",
+            "confirmed_by_user_id",
+            "confirmed_at",
+            "confirmation_event_id"
+          ],
+          "properties": {
+            "swing_direction": {
+              "type": "string",
+              "enum": ["left_in", "left_out", "right_in", "right_out", "sliding", "double", "unknown"]
+            },
+            "hinge_side": {
+              "type": "string",
+              "enum": ["start", "end", "both", "none", "unknown"]
+            },
+            "swing_angle_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          },
+          "if": {
+            "required": ["confirmed"],
+            "properties": { "confirmed": { "const": true } }
+          },
+          "then": {
+            "required": ["swing_direction", "hinge_side"],
+            "properties": {
+              "swing_direction": { "not": { "const": "unknown" } },
+              "hinge_side": { "not": { "const": "unknown" } }
+            }
+          }
+        }
+      ]
+    },
+    "ConfirmedRoomBoundary": {
+      "allOf": [
+        { "$ref": "#/$defs/ConfirmedAuditProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boundary_polygon_xy",
+            "hole_polygons_xy",
+            "area_sqm",
+            "perimeter_m",
+            "confirmed",
+            "value_source",
+            "confirmed_by_user_id",
+            "confirmed_at",
+            "confirmation_event_id"
+          ],
+          "properties": {
+            "boundary_polygon_xy": {
+              "type": "array",
+              "minItems": 4,
+              "items": { "$ref": "#/$defs/Point2D" }
+            },
+            "hole_polygons_xy": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 4,
+                "items": { "$ref": "#/$defs/Point2D" }
+              }
+            },
+            "area_sqm": { "type": "number", "exclusiveMinimum": 0 },
+            "perimeter_m": { "type": "number", "exclusiveMinimum": 0 },
+            "confirmed": {},
+            "value_source": {},
+            "confirmed_by_user_id": {},
+            "confirmed_at": {},
+            "confirmation_event_id": {},
+            "bulk_action_id": {}
+          }
+        }
+      ]
+    },
+    "ElementProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "confirmation_status", "confidence_score"],
+      "properties": {
+        "source": { "type": "string", "enum": ["dxf_auto", "user_edited", "mock_fixture"] },
+        "confirmation_status": { "$ref": "#/$defs/ConfirmationStatus" },
+        "confidence_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source_entity_handles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "CoordinateTransformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_coordinate_system",
+        "source_units",
+        "scale_factor",
+        "rotation_deg",
+        "rotation_convention",
+        "translation_m",
+        "operation_order",
+        "formula",
+        "inverse_formula",
+        "coordinates_already_internal"
+      ],
+      "properties": {
+        "source_coordinate_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["handedness", "up_axis", "floor_plane", "source_origin_xy"],
+          "properties": {
+            "handedness": { "type": "string", "const": "right_handed" },
+            "up_axis": { "type": "string", "const": "Z" },
+            "floor_plane": { "type": "string", "const": "XY" },
+            "source_origin_xy": { "$ref": "#/$defs/Point2D" }
+          }
+        },
+        "source_units": { "type": ["string", "null"], "enum": ["mm", "cm", "m", null] },
+        "scale_factor": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "rotation_deg": { "type": "number", "minimum": -360, "maximum": 360 },
+        "rotation_convention": { "type": "string", "const": "ccw_positive_around_plus_z" },
+        "translation_m": { "$ref": "#/$defs/Point2D" },
+        "operation_order": { "type": "string", "const": "scale_then_rotate_z_then_translate" },
+        "formula": {
+          "type": "string",
+          "const": "p_internal = scale * R(rotation_deg) * p_source + translation_m"
+        },
+        "inverse_formula": {
+          "type": "string",
+          "const": "p_source = (1 / scale) * R(-rotation_deg) * (p_internal - translation_m)"
+        },
+        "coordinates_already_internal": { "type": "boolean", "const": true }
+      }
+    },
+    "AssetStorageKey": {
+      "type": "string",
+      "pattern": "^assets/[a-zA-Z0-9_\\-]+(?:/[a-zA-Z0-9_\\-]+)*\\.(blend|glb|fbx|svg)$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "ModelStorageKey": {
+      "type": "string",
+      "pattern": "^assets/[a-zA-Z0-9_\\-]+(?:/[a-zA-Z0-9_\\-]+)*\\.(blend|glb)$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "TextureStorageKey": {
+      "type": "string",
+      "pattern": "^textures/[a-zA-Z0-9_\\-]+(?:/[a-zA-Z0-9_\\-]+)*\\.(png|jpg|jpeg|webp)$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "PlacementTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position_xyz", "rotation_euler_deg", "scale_xyz"],
+      "properties": {
+        "position_xyz": { "$ref": "#/$defs/Point3D" },
+        "rotation_euler_deg": { "$ref": "#/$defs/Point3D" },
+        "scale_xyz": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "const": 1 },
+            { "type": "number", "const": 1 },
+            { "type": "number", "const": 1 }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "category": "structural_schema_errors",
+  "cases": [
+    {
+      "case_id": "STRUCT-01-dss-missing-floors",
+      "description": "DSS missing required 'floors' property",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "floors", "delete": true }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-02-dss-extra-room-prop",
+      "description": "DSS room carries unexpected extra property (additionalProperties: false)",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "rooms.0.extra_tag", "value": "forbidden" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-03-dss-wrong-type-level-index",
+      "description": "DSS floor level_index must be integer (reject 1.5)",
+      "schema_key": "dss",
+      "base_source": "valid:duplex_multifloor_negative_elev:dss",
+      "ops": [{ "path": "floors.0.level_index", "value": 1.5 }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-04-dss-malformed-project-uuid",
+      "description": "DSS project_id malformed UUID rejected by format validator",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "project_id", "value": "proj-1234-bad" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-05-dss-unsupported-schema-version",
+      "description": "DSS unsupported schema_version '2.0.0'",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "schema_version", "value": "2.0.0" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-06-dss-invalid-room-type-enum",
+      "description": "DSS room_type outside canonical RoomType enum",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "rooms.0.room_type", "value": "conservatory" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-07-dss-confirmed-sliding-unknown-hinge-d4",
+      "description": "ConfirmedDoorSwing with confirmed=true and hinge_side='unknown' rejected (D-4)",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "doors.0.swing.hinge_side", "value": "unknown" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-08-dss-status-confirmed-missing-human-d5",
+      "description": "DSS geometry_validation status='confirmed' with human_confirmed=false rejected (D-5)",
+      "schema_key": "dss",
+      "base_source": "valid:studio_simple_m:dss",
+      "ops": [{ "path": "geometry_validation.human_confirmed", "value": false }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-09-manifest-missing-job-context",
+      "description": "SceneManifest missing required job_context",
+      "schema_key": "scene-manifest",
+      "base_source": "valid:studio_simple_m:manifest",
+      "ops": [{ "path": "job_context", "delete": true }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-10-manifest-extra-wall-prop",
+      "description": "SceneManifest wall carries unexpected property",
+      "schema_key": "scene-manifest",
+      "base_source": "valid:studio_simple_m:manifest",
+      "ops": [{ "path": "architecture.walls.0.debug_flag", "value": true }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-11-manifest-invalid-sky-preset-enum",
+      "description": "SceneManifest lighting.sky_preset outside enum",
+      "schema_key": "scene-manifest",
+      "base_source": "valid:studio_simple_m:manifest",
+      "ops": [{ "path": "lighting.sky_preset", "value": "neon_midnight" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-12-manifest-unsupported-schema-version",
+      "description": "SceneManifest unsupported schema_version '2.0.0'",
+      "schema_key": "scene-manifest",
+      "base_source": "valid:studio_simple_m:manifest",
+      "ops": [{ "path": "schema_version", "value": "2.0.0" }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-13-alt-infeasible-rule-passed-true-d3",
+      "description": "DesignAlternative INFEASIBLE with rule_validation_passed=true rejected (D-3)",
+      "schema_key": "design-alternative",
+      "base_source": "valid:tolerance_boundaries:alternative_infeasible",
+      "ops": [{ "path": "rule_validation_passed", "value": true }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-14-alt-non-mvp-kitchen-planned-d6",
+      "description": "DesignAlternative non-MVP room_type='kitchen' cannot be PLANNED (D-6)",
+      "schema_key": "design-alternative",
+      "base_source": "valid:tolerance_boundaries:alternative_unsupported_corridor",
+      "ops": [
+        { "path": "room_type", "value": "kitchen" },
+        { "path": "planner_room_status", "value": "PLANNED" }
+      ],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-15-asset-5-gates-commercial-true-d2",
+      "description": "AssetMetadata commercial_approved=true with only 5 gates rejected (D-2)",
+      "schema_key": "asset-metadata",
+      "base_source": "valid:catalog:asset_0",
+      "ops": [{ "path": "approval_audit.gates", "pop": true }],
+      "expected_valid": false
+    },
+    {
+      "case_id": "STRUCT-16-material-wrong-roughness-type",
+      "description": "MaterialRegistry item with string roughness rejected",
+      "schema_key": "material-registry",
+      "base_source": "valid:catalog:material_0",
+      "ops": [{ "path": "roughness", "value": "matte" }],
+      "expected_valid": false
+    }
+  ]
+}

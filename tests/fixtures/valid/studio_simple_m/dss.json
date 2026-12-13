@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "dss_id": "55555555-5555-4555-8555-000000000001",
+  "project_id": "22222222-2222-4222-8222-000000000001",
+  "floor_plan_id": "33333333-3333-4333-8333-000000000001",
+  "coordinate_system": {
+    "handedness": "right_handed",
+    "up_axis": "Z",
+    "floor_plane": "XY",
+    "internal_unit": "meters",
+    "origin_convention": "wall_centerline_bbox_min_corner_at_0_0_0",
+    "transformation": {
+      "source_coordinate_system": {
+        "handedness": "right_handed",
+        "up_axis": "Z",
+        "floor_plane": "XY",
+        "source_origin_xy": [0.0, 0.0]
+      },
+      "source_units": "m",
+      "scale_factor": 1.0,
+      "rotation_deg": 0.0,
+      "rotation_convention": "ccw_positive_around_plus_z",
+      "translation_m": [0.0, 0.0],
+      "operation_order": "scale_then_rotate_z_then_translate",
+      "formula": "p_internal = scale * R(rotation_deg) * p_source + translation_m",
+      "inverse_formula": "p_source = (1 / scale) * R(-rotation_deg) * (p_internal - translation_m)",
+      "coordinates_already_internal": true
+    }
+  },
+  "units": {
+    "detected_dxf_insunits": 6,
+    "detected_unit_label": "m",
+    "confirmed_unit_label": "m",
+    "scale_factor_to_meters": 1.0,
+    "unit_confirmation_required": false,
+    "unit_confirmed_by_human": true,
+    "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+    "confirmed_at": "2026-12-10T10:00:00Z",
+    "confirmation_event_id": "99999999-9999-4999-8999-000000000001"
+  },
+  "source_metadata": {
+    "source_file_id": "44444444-4444-4444-8444-000000000001",
+    "original_filename": "studio_simple_m.dxf",
+    "file_sha256": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+    "dxf_version": "AC1032",
+    "parser_engine": "ezdxf",
+    "is_mock_fixture": false,
+    "layer_mapping": {
+      "A-WALL": "walls",
+      "A-DOOR": "doors",
+      "A-GLAZ": "windows"
+    },
+    "raw_bbox_meters_preview": { "width_m": 4.6, "depth_m": 4.0 }
+  },
+  "geometry_validation": {
+    "status": "confirmed",
+    "human_confirmed": true,
+    "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+    "confirmed_at": "2026-12-10T10:05:00Z",
+    "metrics": {
+      "floor_count": 1,
+      "wall_count": 4,
+      "door_count": 1,
+      "window_count": 1,
+      "column_count": 0,
+      "room_count": 1,
+      "open_gap_count": 0,
+      "unmapped_entity_count": 0
+    },
+    "issues": []
+  },
+  "floors": [
+    {
+      "floor_id": "floor_0",
+      "level_index": 0,
+      "elevation_m": 0.0,
+      "default_ceiling_height_m": {
+        "value": 2.9,
+        "confirmed": true,
+        "value_source": "user_entered",
+        "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+        "confirmed_at": "2026-12-10T10:01:00Z",
+        "confirmation_event_id": "99999999-9999-4999-8999-000000000002"
+      },
+      "slab_thickness_m": {
+        "value": 0.18,
+        "confirmed": true,
+        "value_source": "default_preset",
+        "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+        "confirmed_at": "2026-12-10T10:01:00Z",
+        "confirmation_event_id": "99999999-9999-4999-8999-000000000003"
+      },
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.99 }
+    }
+  ],
+  "walls": [
+    {
+      "wall_id": "wall_south",
+      "floor_id": "floor_0",
+      "geometry_type": "centerline_pair",
+      "start_xy": [0.0, 0.0],
+      "end_xy": [4.6, 0.0],
+      "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000004" },
+      "height_m": { "value": 2.9, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000005" },
+      "base_elevation_m": 0.0,
+      "is_exterior": true,
+      "layer_name": "A-WALL",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.98 }
+    },
+    {
+      "wall_id": "wall_east",
+      "floor_id": "floor_0",
+      "geometry_type": "centerline_pair",
+      "start_xy": [4.6, 0.0],
+      "end_xy": [4.6, 4.0],
+      "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000006" },
+      "height_m": { "value": 2.9, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000007" },
+      "base_elevation_m": 0.0,
+      "is_exterior": true,
+      "layer_name": "A-WALL",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.98 }
+    },
+    {
+      "wall_id": "wall_north",
+      "floor_id": "floor_0",
+      "geometry_type": "centerline_pair",
+      "start_xy": [4.6, 4.0],
+      "end_xy": [0.0, 4.0],
+      "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000008" },
+      "height_m": { "value": 2.9, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000009" },
+      "base_elevation_m": 0.0,
+      "is_exterior": true,
+      "layer_name": "A-WALL",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.98 }
+    },
+    {
+      "wall_id": "wall_west",
+      "floor_id": "floor_0",
+      "geometry_type": "centerline_pair",
+      "start_xy": [0.0, 4.0],
+      "end_xy": [0.0, 0.0],
+      "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000010" },
+      "height_m": { "value": 2.9, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000011" },
+      "base_elevation_m": 0.0,
+      "is_exterior": true,
+      "layer_name": "A-WALL",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.98 }
+    }
+  ],
+  "doors": [
+    {
+      "door_id": "door_entry_sliding",
+      "floor_id": "floor_0",
+      "host_wall_id": "wall_south",
+      "center_xy": [1.0, 0.0],
+      "offset_along_wall_m": 1.0,
+      "width_m": { "value": 1.2, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000012" },
+      "height_m": { "value": 2.2, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000013" },
+      "swing": { "swing_direction": "sliding", "hinge_side": "none", "swing_angle_deg": 0, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000014" },
+      "block_name": "DR_SLD_120",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.99 }
+    }
+  ],
+  "windows": [
+    {
+      "window_id": "win_north_fixed",
+      "floor_id": "floor_0",
+      "host_wall_id": "wall_north",
+      "center_xy": [2.3, 4.0],
+      "offset_along_wall_m": 2.3,
+      "width_m": { "value": 1.8, "confirmed": true, "value_source": "dxf_measured", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000015" },
+      "sill_height_m": { "value": 0.9, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000016" },
+      "head_height_m": { "value": 2.3, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T10:03:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000017" },
+      "window_type": "fixed",
+      "block_name": "WIN_FIX_180",
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.96 }
+    }
+  ],
+  "columns": [],
+  "rooms": [
+    {
+      "room_id": "room_studio_main",
+      "floor_id": "floor_0",
+      "name": "Main Studio Living",
+      "room_type": "living",
+      "boundary": {
+        "boundary_polygon_xy": [[0.1, 0.1], [4.5, 0.1], [4.5, 3.9], [0.1, 3.9], [0.1, 0.1]],
+        "hole_polygons_xy": [],
+        "area_sqm": 16.72,
+        "perimeter_m": 16.4,
+        "confirmed": true,
+        "value_source": "dxf_measured",
+        "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+        "confirmed_at": "2026-12-10T10:04:00Z",
+        "confirmation_event_id": "99999999-9999-4999-8999-000000000018"
+      },
+      "ceiling_height_m": {
+        "value": 2.9,
+        "confirmed": true,
+        "value_source": "user_entered",
+        "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+        "confirmed_at": "2026-12-10T10:04:00Z",
+        "confirmation_event_id": "99999999-9999-4999-8999-000000000019"
+      },
+      "wall_ids": ["wall_south", "wall_east", "wall_north", "wall_west"],
+      "door_ids": ["door_entry_sliding"],
+      "window_ids": ["win_north_fixed"],
+      "provenance": { "source": "dxf_auto", "confirmation_status": "confirmed", "confidence_score": 0.99 }
+    }
+  ]
+}

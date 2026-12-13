@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designoo.io/contracts/schemas/asset-metadata.v1.schema.json",
+  "title": "DESIGNOO Asset Registry Metadata v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "asset_id",
+    "sku",
+    "name",
+    "category",
+    "style_tags",
+    "room_types",
+    "dimensions_cm",
+    "coordinate_convention",
+    "clearance_rules_cm",
+    "editable_materials",
+    "files",
+    "source_type",
+    "author",
+    "license",
+    "validation_status",
+    "approval_audit",
+    "revocation",
+    "commercial_approved",
+    "is_active",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "asset_id": { "type": "string", "format": "uuid" },
+    "sku": { "type": "string", "pattern": "^[A-Z0-9_\\-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "category": {
+      "type": "string",
+      "enum": ["sofa", "armchair", "coffee_table", "side_table", "tv_unit", "dining_table", "dining_chair", "bed", "nightstand", "wardrobe", "desk", "office_chair", "lamp", "rug", "other"]
+    },
+    "style_tags": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "room_types": { "type": "array", "minItems": 1, "items": { "$ref": "common.v1.schema.json#/$defs/RoomType" } },
+    "dimensions_cm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width_cm", "depth_cm", "height_cm"],
+      "properties": {
+        "width_cm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "depth_cm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "height_cm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
+      }
+    },
+    "coordinate_convention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "forward_axis", "up_axis", "units", "applied_scale"],
+      "properties": {
+        "origin": { "type": "string", "const": "bottom_center" },
+        "forward_axis": { "type": "string", "const": "+Y" },
+        "up_axis": { "type": "string", "const": "+Z" },
+        "units": { "type": "string", "const": "meters" },
+        "applied_scale": {
+          "type": "array",
+          "prefixItems": [{ "type": "number", "const": 1 }, { "type": "number", "const": 1 }, { "type": "number", "const": 1 }],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "clearance_rules_cm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["front_cm", "left_cm", "right_cm", "back_cm", "requires_wall_back"],
+      "properties": {
+        "front_cm": { "type": "number", "minimum": 0, "maximum": 300 },
+        "left_cm": { "type": "number", "minimum": 0, "maximum": 300 },
+        "right_cm": { "type": "number", "minimum": 0, "maximum": 300 },
+        "back_cm": { "type": "number", "minimum": 0, "maximum": 300 },
+        "requires_wall_back": { "type": "boolean" }
+      }
+    },
+    "editable_materials": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slot_name", "display_label", "default_registry_material_id"],
+        "properties": {
+          "slot_name": { "type": "string", "pattern": "^mat_[a-z0-9_]+$" },
+          "display_label": { "type": "string", "minLength": 1 },
+          "default_registry_material_id": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blend", "glb", "fbx", "svg_2d"],
+      "properties": {
+        "blend": { "$ref": "#/$defs/AssetFileArtifact" },
+        "glb": { "$ref": "#/$defs/AssetFileArtifact" },
+        "fbx": { "$ref": "#/$defs/AssetFileArtifact" },
+        "svg_2d": { "$ref": "#/$defs/AssetFileArtifact" }
+      }
+    },
+    "source_type": { "type": "string", "enum": ["in_house_modeled", "licensed_commercial", "internal_dev_placeholder"] },
+    "author": { "type": "string", "minLength": 1 },
+    "license": { "type": "string", "minLength": 1 },
+    "validation_status": { "type": "string", "enum": ["draft", "in_review", "approved", "rejected", "revoked"] },
+    "approval_audit": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reviewer_id", "reviewed_at", "gates"],
+      "properties": {
+        "reviewer_id": { "type": "string", "format": "uuid" },
+        "reviewed_at": { "type": "string", "format": "date-time" },
+        "gates": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gate_id", "passed", "evidence_ref", "tool_used", "blender_version"],
+            "properties": {
+              "gate_id": {
+                "type": "string",
+                "enum": [
+                  "GATE_1_TRANSFORM",
+                  "GATE_2_DIMENSIONS",
+                  "GATE_3_TOPOLOGY",
+                  "GATE_4_MATERIALS_UV",
+                  "GATE_5_GLB_FBX_PARITY",
+                  "GATE_6_LEGAL_OWNERSHIP"
+                ]
+              },
+              "passed": { "type": "boolean" },
+              "evidence_ref": { "type": "string", "minLength": 1 },
+              "tool_used": { "type": "string", "minLength": 1 },
+              "blender_version": { "type": "string", "minLength": 1 }
+            }
+          },
+          "allOf": [
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_1_TRANSFORM" } } } },
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_2_DIMENSIONS" } } } },
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_3_TOPOLOGY" } } } },
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_4_MATERIALS_UV" } } } },
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_5_GLB_FBX_PARITY" } } } },
+            { "contains": { "type": "object", "required": ["gate_id"], "properties": { "gate_id": { "const": "GATE_6_LEGAL_OWNERSHIP" } } } }
+          ]
+        }
+      }
+    },
+    "revocation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["revoked_by", "revoked_at", "reason"],
+      "properties": {
+        "revoked_by": { "type": "string", "format": "uuid" },
+        "revoked_at": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "commercial_approved": {
+      "type": "boolean",
+      "description": "Server-derived only: true iff validation_status=='approved' && all 6 distinct gates passed && revocation==null && source_type!='internal_dev_placeholder'"
+    },
+    "is_active": { "type": "boolean" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "AssetFileArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storage_key", "sha256", "size_bytes"],
+      "properties": {
+        "storage_key": { "$ref": "common.v1.schema.json#/$defs/AssetStorageKey" },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["validation_status"], "properties": { "validation_status": { "const": "revoked" } } },
+      "then": {
+        "required": ["revocation", "commercial_approved"],
+        "properties": {
+          "revocation": { "type": "object" },
+          "commercial_approved": { "const": false }
+        }
+      }
+    },
+    {
+      "if": { "required": ["commercial_approved"], "properties": { "commercial_approved": { "const": true } } },
+      "then": {
+        "required": ["validation_status", "revocation", "source_type", "approval_audit"],
+        "properties": {
+          "validation_status": { "const": "approved" },
+          "revocation": { "const": null },
+          "source_type": { "enum": ["in_house_modeled", "licensed_commercial"] },
+          "approval_audit": {
+            "type": "object",
+            "required": ["reviewer_id", "reviewed_at", "gates"],
+            "properties": {
+              "gates": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": ["passed"],
+                  "properties": {
+                    "passed": { "const": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

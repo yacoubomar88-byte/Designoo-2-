@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0.0",
+  "category": "dss_semantic_errors",
+  "cases": [
+    {
+      "case_id": "DSS-SEM01-self-intersecting-polygon",
+      "description": "Self-intersecting bowtie outer room polygon fails SEM-01",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [
+        {
+          "path": "rooms.0.boundary.boundary_polygon_xy",
+          "value": [[0.1, 0.1], [4.5, 3.9], [4.5, 0.1], [0.1, 3.9], [0.1, 0.1]]
+        }
+      ],
+      "expected": { "rule_id": "SEM-01", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM01-hole-touches-outer-boundary",
+      "description": "Room hole vertex touching outer ring boundary fails SEM-01",
+      "base_bundle": "apartment_multiroom_mm",
+      "worker_env": "production",
+      "ops": [
+        {
+          "path": "rooms.0.boundary.hole_polygons_xy.0",
+          "value": [[0.1, 2.2], [2.4, 2.2], [2.4, 2.8], [0.1, 2.8], [0.1, 2.2]]
+        }
+      ],
+      "expected": { "rule_id": "SEM-01", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM01-area-just-outside-large-tolerance",
+      "description": "100 sqm room reported as 101.001 sqm exceeds max(0.05, 0.01*100)=1.000 tol",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [{ "path": "rooms.0.boundary.area_sqm", "value": 101.001 }],
+      "expected": { "rule_id": "SEM-01", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM01-perimeter-just-outside-floor-tolerance",
+      "description": "40m perimeter reported as 40.401m exceeds max(0.05, 0.01*40)=0.400 tol",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [{ "path": "rooms.0.boundary.perimeter_m", "value": 40.401 }],
+      "expected": { "rule_id": "SEM-01", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM01-small-room-area-outside-005-floor",
+      "description": "3.0 sqm corridor reported as 3.051 sqm exceeds 0.05 floor tolerance",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [{ "path": "rooms.1.boundary.area_sqm", "value": 3.051 }],
+      "expected": { "rule_id": "SEM-01", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM02-wall-too-short",
+      "description": "Centerline wall shorter than 0.05 m fails SEM-02",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "walls.0.end_xy", "value": [0.04, 0.0] }],
+      "expected": { "rule_id": "SEM-02", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM02-corner-chain-diameter-exceeded",
+      "description": "Wall endpoint chain spanning 0.024 m > 0.020 m max diameter fails closed",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [
+        { "path": "walls.1.start_xy", "value": [10.2, 0.008] },
+        { "path": "walls.1.end_xy", "value": [10.2, 12.2] },
+        {
+          "path": "walls",
+          "push": {
+            "wall_id": "wall_chain_spur",
+            "floor_id": "floor_0",
+            "geometry_type": "centerline_pair",
+            "start_xy": [10.2, 0.016],
+            "end_xy": [11.2, 0.016],
+            "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T14:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000399" },
+            "height_m": { "value": 3.0, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T14:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000398" },
+            "base_elevation_m": 0.0,
+            "layer_name": "A-WALL",
+            "provenance": { "source": "user_edited", "confirmation_status": "confirmed", "confidence_score": 0.99 }
+          }
+        },
+        {
+          "path": "walls",
+          "push": {
+            "wall_id": "wall_chain_tail",
+            "floor_id": "floor_0",
+            "geometry_type": "centerline_pair",
+            "start_xy": [10.2, 0.024],
+            "end_xy": [11.2, 1.0],
+            "thickness_m": { "value": 0.2, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T14:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000397" },
+            "height_m": { "value": 3.0, "confirmed": true, "value_source": "user_entered", "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001", "confirmed_at": "2026-12-10T14:02:00Z", "confirmation_event_id": "99999999-9999-4999-8999-000000000396" },
+            "base_elevation_m": 0.0,
+            "layer_name": "A-WALL",
+            "provenance": { "source": "user_edited", "confirmation_status": "confirmed", "confidence_score": 0.99 }
+          }
+        }
+      ],
+      "expected": { "rule_id": "SEM-02", "error_code": "NON_MANIFOLD_WALL_BOOLEAN" }
+    },
+    {
+      "case_id": "DSS-SEM02-z-disjoint-same-floor-corner",
+      "description": "Same-floor wall endpoints touching at [4.6, 0] with disjoint Z spans fail SEM-02",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "walls.1.base_elevation_m", "value": 3.0 }],
+      "expected": { "rule_id": "SEM-02", "error_code": "NON_MANIFOLD_WALL_BOOLEAN" }
+    },
+    {
+      "case_id": "DSS-SEM03-chamfer-opening-off-centerline",
+      "description": "Angled chamfer window displaced 0.025m perpendicular off wall centerline fails SEM-03",
+      "base_bundle": "apartment_multiroom_mm",
+      "worker_env": "production",
+      "ops": [{ "path": "windows.0.center_xy", "value": [6.48, 2.015] }],
+      "expected": { "rule_id": "SEM-03", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM03-offset-mismatch-exceeds-002",
+      "description": "Opening |s_rep - s_proj| = 0.021 > 0.020 m fails SEM-03",
+      "base_bundle": "tolerance_boundaries",
+      "worker_env": "production",
+      "ops": [
+        { "path": "windows.0.center_xy", "value": [5.021, 0.0] },
+        { "path": "windows.0.offset_along_wall_m", "value": 5.0 }
+      ],
+      "expected": { "rule_id": "SEM-03", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM03-reported-span-overhang",
+      "description": "Opening reported span [4.0, 5.2] extends beyond wall [0, 4.6] while s_proj fits fails SEM-03",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [
+        { "path": "windows.0.center_xy", "value": [0.61, 4.0] },
+        { "path": "windows.0.offset_along_wall_m", "value": 4.01 }
+      ],
+      "expected": { "rule_id": "SEM-03", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM03B-closed-polyline-host",
+      "description": "Opening hosted on closed_polyline wall fails SEM-03B",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [
+        { "path": "walls.0.geometry_type", "value": "closed_polyline" },
+        { "path": "walls.0.start_xy", "delete": true },
+        { "path": "walls.0.end_xy", "delete": true },
+        {
+          "path": "walls.0.polygon_xy",
+          "value": [[0.0, 0.0], [4.6, 0.0], [4.6, 0.2], [0.0, 0.2], [0.0, 0.0]]
+        }
+      ],
+      "expected": { "rule_id": "SEM-03B", "error_code": "UNSUPPORTED_HOST_WALL_GEOMETRY_TYPE" }
+    },
+    {
+      "case_id": "DSS-SEM04-wall-below-negative-basement-floor",
+      "description": "Wall base_elevation_m (-3.25) below negative basement elevation (-3.20) fails SEM-04",
+      "base_bundle": "duplex_multifloor_negative_elev",
+      "worker_env": "production",
+      "ops": [{ "path": "walls.0.base_elevation_m", "value": -3.25 }],
+      "expected": { "rule_id": "SEM-04", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    },
+    {
+      "case_id": "DSS-SEM06-cross-floor-room-wall-ref",
+      "description": "Basement room referencing ground-floor wall fails SEM-06",
+      "base_bundle": "duplex_multifloor_negative_elev",
+      "worker_env": "production",
+      "ops": [{ "path": "rooms.0.wall_ids.0", "value": "wall_grd_south" }],
+      "expected": { "rule_id": "SEM-06", "error_code": "REFERENTIAL_INTEGRITY_ERROR" }
+    },
+    {
+      "case_id": "DSS-SEM06-duplicate-mep-zone-id",
+      "description": "Duplicate zone_id inside room.mep_zones fails SEM-06",
+      "base_bundle": "apartment_multiroom_mm",
+      "worker_env": "production",
+      "ops": [
+        {
+          "path": "rooms.0.mep_zones",
+          "push": { "zone_id": "mep_tv_01", "mep_type": "ac_drain", "position_xy": [1.0, 0.2], "note": "Duplicate" }
+        }
+      ],
+      "expected": { "rule_id": "SEM-06", "error_code": "REFERENTIAL_INTEGRITY_ERROR" }
+    },
+    {
+      "case_id": "DSS-SEM07-unconfirmed-units-in-pilot",
+      "description": "Unconfirmed units in pilot fails SEM-07",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "ops": [{ "path": "units.unit_confirmed_by_human", "value": false }],
+      "expected": { "rule_id": "SEM-07", "error_code": "UNCONFIRMED_PRODUCTION_GEOMETRY" }
+    },
+    {
+      "case_id": "DSS-SEM10-mock-element-in-production",
+      "description": "Element provenance source='mock_fixture' forbidden in production",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "walls.0.provenance.source", "value": "mock_fixture" }],
+      "expected": { "rule_id": "SEM-10", "error_code": "MOCK_INPUT_FORBIDDEN_IN_PROD" }
+    },
+    {
+      "case_id": "DSS-SEM12-non-monotonic-confirmation-timestamp",
+      "description": "geometry_validation.confirmed_at earlier than room confirmation fails SEM-12",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [{ "path": "geometry_validation.confirmed_at", "value": "2026-12-09T08:00:00Z" }],
+      "expected": { "rule_id": "SEM-12", "error_code": "UNCONFIRMED_PRODUCTION_GEOMETRY" }
+    },
+    {
+      "case_id": "DSS-SEM13-wall-bbox-not-anchored-at-origin",
+      "description": "Shifted wall bbox min corner [0.25, 0] fails SEM-13",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "ops": [
+        { "path": "walls.0.start_xy", "value": [0.25, 0.0] },
+        { "path": "walls.2.end_xy", "value": [0.25, 4.0] },
+        { "path": "walls.3.start_xy", "value": [0.25, 4.0] },
+        { "path": "walls.3.end_xy", "value": [0.25, 0.0] }
+      ],
+      "expected": { "rule_id": "SEM-13", "error_code": "INVALID_MANIFEST_SCHEMA" }
+    }
+  ]
+}

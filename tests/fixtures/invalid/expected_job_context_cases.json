@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "category": "expected_job_context_errors",
+  "cases": [
+    {
+      "case_id": "CTX-01-missing-context-in-pilot",
+      "description": "Undefined ExpectedJobContext in pilot fails closed with FORBIDDEN_TENANT_ACCESS",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "pilot",
+      "omit_expected_context": true,
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-02-extra-unexpected-field",
+      "description": "ExpectedJobContext with unexpected field fails closed (additionalProperties: false)",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "context_ops": [{ "path": "bypass_tenant", "value": true }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-03-malformed-org-uuid",
+      "description": "Malformed ExpectedJobContext organization_id UUID rejected",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "context_ops": [{ "path": "organization_id", "value": "org-not-uuid" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-04-invalid-schema-version",
+      "description": "Unsupported dss_schema_version '2.0.0' rejected",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "context_ops": [{ "path": "dss_schema_version", "value": "2.0.0" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-05-manifest-version-mismatch-in-dev",
+      "description": "Supplied ExpectedJobContext version_id mismatch fails closed even in dev",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "dev",
+      "context_ops": [{ "path": "version_id", "value": "66666666-6666-4666-8666-999999999999" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-06-dss-project-mismatch",
+      "description": "Authoritative DSS project_id mismatch with ExpectedJobContext fails closed",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "dss_ops": [{ "path": "project_id", "value": "22222222-2222-4222-8222-999999999999" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-07-alt-org-mismatch",
+      "description": "Authoritative DesignAlternative organization_id mismatch fails closed",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "alt_ops": [{ "path": "organization_id", "value": "11111111-1111-4111-8111-999999999999" }],
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" }
+    },
+    {
+      "case_id": "CTX-08-halts-before-downstream-errors",
+      "description": "Tenant mismatch halts immediately BEFORE emitting downstream ASSET_NOT_FOUND",
+      "base_bundle": "studio_simple_m",
+      "worker_env": "production",
+      "context_ops": [{ "path": "project_id", "value": "22222222-2222-4222-8222-999999999999" }],
+      "clear_asset_registry": true,
+      "expected": { "rule_id": "SEM-14", "error_code": "FORBIDDEN_TENANT_ACCESS" },
+      "forbidden_error_codes": ["ASSET_NOT_FOUND"]
+    }
+  ]
+}

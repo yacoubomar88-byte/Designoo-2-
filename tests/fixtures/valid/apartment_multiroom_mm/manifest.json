@@ -1,0 +1,1057 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "cbb2a3c1-b1be-5cfb-9090-5d1a3709901f",
+  "job_context": {
+    "organization_id": "11111111-1111-4111-8111-000000000001",
+    "project_id": "22222222-2222-4222-8222-000000000002",
+    "version_id": "66666666-6666-4666-8666-000000000002",
+    "alternative_id": "77777777-7777-4777-8777-000000000002",
+    "dss_id": "55555555-5555-4555-8555-000000000002",
+    "dss_schema_version": "1.0.0"
+  },
+  "provenance_trace": {
+    "dss_storage_key": "dss/22222222-2222-4222-8222-000000000002/55555555-5555-4555-8555-000000000002.json",
+    "dss_sha256": "8787f1723d63c8dff6d564247c77c26223c94fbef47b39eeefbd24b49869f128",
+    "alternative_storage_key": "alternatives/22222222-2222-4222-8222-000000000002/77777777-7777-4777-8777-000000000002.json",
+    "alternative_sha256": "d71a32faa5e526c3a113787c85603b2e2ebcf1832f6e03d96af848814d5ce6e9",
+    "source_file_id": "44444444-4444-4444-8444-000000000002",
+    "source_parser_engine": "ezdxf",
+    "units_snapshot": {
+      "confirmed_unit_label": "mm",
+      "scale_factor_to_meters": 0.001
+    },
+    "coordinate_transformation": {
+      "source_coordinate_system": {
+        "handedness": "right_handed",
+        "up_axis": "Z",
+        "floor_plane": "XY",
+        "source_origin_xy": [
+          1250,
+          3400
+        ]
+      },
+      "source_units": "mm",
+      "scale_factor": 0.001,
+      "rotation_deg": 0,
+      "rotation_convention": "ccw_positive_around_plus_z",
+      "translation_m": [
+        -1.25,
+        -3.4
+      ],
+      "operation_order": "scale_then_rotate_z_then_translate",
+      "formula": "p_internal = scale * R(rotation_deg) * p_source + translation_m",
+      "inverse_formula": "p_source = (1 / scale) * R(-rotation_deg) * (p_internal - translation_m)",
+      "coordinates_already_internal": true
+    },
+    "source_element_counts": {
+      "floors": 1,
+      "rooms": 2,
+      "walls": 8,
+      "doors": 2,
+      "windows": 1,
+      "columns": 2
+    }
+  },
+  "units_and_axes": {
+    "units": "meters",
+    "handedness": "right_handed",
+    "up_axis": "Z",
+    "forward_axis": "+Y",
+    "unit_scale": 1
+  },
+  "architecture": {
+    "floors": [
+      {
+        "floor_id": "floor_0",
+        "source_dss_element_id": "floor_0",
+        "source_dss_element_type": "floor",
+        "level_index": 0,
+        "elevation_m": 0,
+        "default_ceiling_height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:01:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000102"
+        },
+        "slab_thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "default_preset",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:01:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000103"
+        },
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.99
+        }
+      }
+    ],
+    "rooms": [
+      {
+        "room_id": "room_living_dining",
+        "source_dss_element_id": "room_living_dining",
+        "source_dss_element_type": "room",
+        "floor_id": "floor_0",
+        "name": "Living & Dining Hall",
+        "room_type": "living_dining",
+        "boundary": {
+          "boundary_polygon_xy": [
+            [
+              0.1,
+              0.1
+            ],
+            [
+              3.925,
+              0.1
+            ],
+            [
+              3.925,
+              5.9
+            ],
+            [
+              0.1,
+              5.9
+            ],
+            [
+              0.1,
+              0.1
+            ]
+          ],
+          "hole_polygons_xy": [
+            [
+              [
+                1.8,
+                2.2
+              ],
+              [
+                2.4,
+                2.2
+              ],
+              [
+                2.4,
+                2.8
+              ],
+              [
+                1.8,
+                2.8
+              ],
+              [
+                1.8,
+                2.2
+              ]
+            ]
+          ],
+          "area_sqm": 21.825,
+          "perimeter_m": 21.65,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:05:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000134"
+        },
+        "ceiling_height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:05:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000135"
+        },
+        "wall_ids": [
+          "wall_south_west",
+          "wall_divider",
+          "wall_north_west",
+          "wall_west"
+        ],
+        "door_ids": [
+          "door_main_double",
+          "door_master_entry"
+        ],
+        "window_ids": [],
+        "floor_material_id": "mat_wood_oak_floor",
+        "ceiling_material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.99
+        }
+      },
+      {
+        "room_id": "room_master_bed",
+        "source_dss_element_id": "room_master_bed",
+        "source_dss_element_type": "room",
+        "floor_id": "floor_0",
+        "name": "Chamfered Master Suite",
+        "room_type": "master_bedroom",
+        "boundary": {
+          "boundary_polygon_xy": [
+            [
+              4.1,
+              0.1
+            ],
+            [
+              4.9,
+              0.1
+            ],
+            [
+              7.9,
+              4.1
+            ],
+            [
+              7.9,
+              5.9
+            ],
+            [
+              4.1,
+              5.9
+            ],
+            [
+              4.1,
+              0.1
+            ]
+          ],
+          "hole_polygons_xy": [],
+          "area_sqm": 16.04,
+          "perimeter_m": 17.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:05:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000136"
+        },
+        "ceiling_height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:05:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000137"
+        },
+        "wall_ids": [
+          "wall_south_east",
+          "wall_chamfer",
+          "wall_east",
+          "wall_north_east",
+          "wall_divider"
+        ],
+        "door_ids": [
+          "door_master_entry"
+        ],
+        "window_ids": [
+          "win_chamfer_01"
+        ],
+        "floor_material_id": "mat_wood_oak_floor",
+        "ceiling_material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      }
+    ],
+    "walls": [
+      {
+        "wall_id": "wall_south_west",
+        "source_dss_element_id": "wall_south_west",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          0,
+          0
+        ],
+        "end_xy": [
+          4,
+          0
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000104"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000105"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98,
+          "source_entity_handles": [
+            "10A"
+          ]
+        }
+      },
+      {
+        "wall_id": "wall_south_east",
+        "source_dss_element_id": "wall_south_east",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          4,
+          0
+        ],
+        "end_xy": [
+          5,
+          0
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000106"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000107"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      },
+      {
+        "wall_id": "wall_chamfer",
+        "source_dss_element_id": "wall_chamfer",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          5,
+          0
+        ],
+        "end_xy": [
+          8,
+          4
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000108"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000109"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.97,
+          "source_entity_handles": [
+            "10C"
+          ]
+        }
+      },
+      {
+        "wall_id": "wall_east",
+        "source_dss_element_id": "wall_east",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          8,
+          4
+        ],
+        "end_xy": [
+          8,
+          6
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000110"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000111"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      },
+      {
+        "wall_id": "wall_north_east",
+        "source_dss_element_id": "wall_north_east",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          8,
+          6
+        ],
+        "end_xy": [
+          4,
+          6
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000112"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000113"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      },
+      {
+        "wall_id": "wall_north_west",
+        "source_dss_element_id": "wall_north_west",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          4,
+          6
+        ],
+        "end_xy": [
+          0,
+          6
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000114"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000115"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      },
+      {
+        "wall_id": "wall_west",
+        "source_dss_element_id": "wall_west",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          0,
+          6
+        ],
+        "end_xy": [
+          0,
+          0
+        ],
+        "thickness_m": {
+          "value": 0.2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000116"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000117"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": true,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.99
+        }
+      },
+      {
+        "wall_id": "wall_divider",
+        "source_dss_element_id": "wall_divider",
+        "source_dss_element_type": "wall",
+        "floor_id": "floor_0",
+        "geometry_type": "centerline_pair",
+        "start_xy": [
+          4,
+          0
+        ],
+        "end_xy": [
+          4,
+          6
+        ],
+        "thickness_m": {
+          "value": 0.15,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000118"
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:02:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000119"
+        },
+        "base_elevation_m": 0,
+        "is_exterior": false,
+        "layer_name": "A-WALL",
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "user_edited",
+          "confirmation_status": "confirmed",
+          "confidence_score": 1
+        }
+      }
+    ],
+    "openings": [
+      {
+        "opening_id": "door_main_double",
+        "source_dss_element_id": "door_main_double",
+        "source_dss_element_type": "door",
+        "opening_type": "door",
+        "floor_id": "floor_0",
+        "host_wall_id": "wall_south_west",
+        "center_xy": [
+          2,
+          0
+        ],
+        "offset_along_wall_m": 2,
+        "width_m": {
+          "value": 1.6,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000120"
+        },
+        "height_m": {
+          "value": 2.2,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000121"
+        },
+        "swing": {
+          "swing_direction": "double",
+          "hinge_side": "both",
+          "swing_angle_deg": 90,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000122"
+        },
+        "block_name": "DR_DBL_160",
+        "frame_material_id": "mat_walnut_frame",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.99
+        }
+      },
+      {
+        "opening_id": "door_master_entry",
+        "source_dss_element_id": "door_master_entry",
+        "source_dss_element_type": "door",
+        "opening_type": "door",
+        "floor_id": "floor_0",
+        "host_wall_id": "wall_divider",
+        "center_xy": [
+          4,
+          1.5
+        ],
+        "offset_along_wall_m": 1.5,
+        "width_m": {
+          "value": 0.9,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000123"
+        },
+        "height_m": {
+          "value": 2.15,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000124"
+        },
+        "swing": {
+          "swing_direction": "right_in",
+          "hinge_side": "start",
+          "swing_angle_deg": 90,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000125"
+        },
+        "block_name": "DR_90",
+        "frame_material_id": "mat_walnut_frame",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.98
+        }
+      },
+      {
+        "opening_id": "win_chamfer_01",
+        "source_dss_element_id": "win_chamfer_01",
+        "source_dss_element_type": "window",
+        "opening_type": "window",
+        "floor_id": "floor_0",
+        "host_wall_id": "wall_chamfer",
+        "center_xy": [
+          6.5,
+          2
+        ],
+        "offset_along_wall_m": 2.5,
+        "width_m": {
+          "value": 2,
+          "confirmed": true,
+          "value_source": "dxf_measured",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:30Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000126"
+        },
+        "sill_height_m": {
+          "value": 0.85,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:30Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000127"
+        },
+        "head_height_m": {
+          "value": 2.25,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:03:30Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000128"
+        },
+        "window_type": "casement",
+        "block_name": "WIN_CAS_200",
+        "frame_material_id": "mat_walnut_frame",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.95
+        }
+      }
+    ],
+    "columns": [
+      {
+        "column_id": "col_rect_01",
+        "source_dss_element_id": "col_rect_01",
+        "source_dss_element_type": "column",
+        "floor_id": "floor_0",
+        "shape": "rectangular",
+        "center_xy": [
+          0.35,
+          5.65
+        ],
+        "rotation_deg": 0,
+        "dimensions": {
+          "width_m": {
+            "value": 0.35,
+            "confirmed": true,
+            "value_source": "dxf_measured",
+            "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+            "confirmed_at": "2026-12-10T12:04:00Z",
+            "confirmation_event_id": "99999999-9999-4999-8999-000000000129"
+          },
+          "depth_m": {
+            "value": 0.35,
+            "confirmed": true,
+            "value_source": "dxf_measured",
+            "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+            "confirmed_at": "2026-12-10T12:04:00Z",
+            "confirmation_event_id": "99999999-9999-4999-8999-000000000130"
+          }
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:04:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000131"
+        },
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.96
+        }
+      },
+      {
+        "column_id": "col_circ_01",
+        "source_dss_element_id": "col_circ_01",
+        "source_dss_element_type": "column",
+        "floor_id": "floor_0",
+        "shape": "circular",
+        "center_xy": [
+          4.4,
+          5.6
+        ],
+        "rotation_deg": 0,
+        "dimensions": {
+          "diameter_m": {
+            "value": 0.4,
+            "confirmed": true,
+            "value_source": "dxf_measured",
+            "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+            "confirmed_at": "2026-12-10T12:04:00Z",
+            "confirmation_event_id": "99999999-9999-4999-8999-000000000132"
+          }
+        },
+        "height_m": {
+          "value": 3.1,
+          "confirmed": true,
+          "value_source": "user_entered",
+          "confirmed_by_user_id": "88888888-8888-4888-8888-000000000001",
+          "confirmed_at": "2026-12-10T12:04:00Z",
+          "confirmation_event_id": "99999999-9999-4999-8999-000000000133"
+        },
+        "material_id": "mat_plaster_warm_white",
+        "original_confirmation_status": "confirmed",
+        "provenance": {
+          "source": "dxf_auto",
+          "confirmation_status": "confirmed",
+          "confidence_score": 0.94
+        }
+      }
+    ]
+  },
+  "materials_library": {
+    "mat_plaster_warm_white": {
+      "registry_material_id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Warm Matte Interior Plaster",
+      "base_color_hex": "#F2EFE9",
+      "roughness": 0.85,
+      "metallic": 0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "uv_scale": 1
+    },
+    "mat_wood_oak_floor": {
+      "registry_material_id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Natural Engineered Oak",
+      "base_color_hex": "#B8926A",
+      "roughness": 0.45,
+      "metallic": 0,
+      "albedo_texture_key": "textures/wood/oak_albedo_2k.png",
+      "normal_texture_key": "textures/wood/oak_normal_2k.png",
+      "uv_scale": 1.5
+    },
+    "mat_walnut_frame": {
+      "registry_material_id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Walnut Wood Frame",
+      "base_color_hex": "#5C4033",
+      "roughness": 0.4,
+      "metallic": 0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "uv_scale": 1
+    },
+    "mat_linen_beige": {
+      "registry_material_id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Woven Linen Beige",
+      "base_color_hex": "#D9CFC1",
+      "roughness": 0.88,
+      "metallic": 0,
+      "albedo_texture_key": null,
+      "normal_texture_key": null,
+      "uv_scale": 2
+    },
+    "mat_terrazzo_grey": {
+      "registry_material_id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Architectural Grey Terrazzo",
+      "base_color_hex": "#8D9094",
+      "roughness": 0.35,
+      "metallic": 0,
+      "albedo_texture_key": "textures/tile/terrazzo_albedo_2k.png",
+      "normal_texture_key": "textures/tile/terrazzo_normal_2k.png",
+      "uv_scale": 1.2
+    }
+  },
+  "assets_manifest": [
+    {
+      "placement_id": "plc_apt_sofa_01",
+      "asset_id": "b1000000-0000-4000-8000-000000000001",
+      "sku": "SOFA_MOD_001",
+      "instance_name": "Apt_Living_Sofa_01",
+      "room_id": "room_living_dining",
+      "asset_storage_key": "assets/sofas/SOFA_MOD_001.glb",
+      "asset_format": "glb",
+      "transform": {
+        "position_xyz": [
+          1,
+          3.8,
+          0
+        ],
+        "rotation_euler_deg": [
+          0,
+          0,
+          0
+        ],
+        "scale_xyz": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slot_overrides": {
+        "mat_primary_fabric": "mat_linen_beige"
+      }
+    },
+    {
+      "placement_id": "plc_apt_dining_01",
+      "asset_id": "b1000000-0000-4000-8000-000000000002",
+      "sku": "TABLE_DIN_002",
+      "instance_name": "Apt_Dining_Table_01",
+      "room_id": "room_living_dining",
+      "asset_storage_key": "assets/tables/TABLE_DIN_002.blend",
+      "asset_format": "blend",
+      "transform": {
+        "position_xyz": [
+          2.8,
+          4.4,
+          0
+        ],
+        "rotation_euler_deg": [
+          0,
+          0,
+          90
+        ],
+        "scale_xyz": [
+          1,
+          1,
+          1
+        ]
+      },
+      "material_slot_overrides": {
+        "mat_table_top": "mat_wood_oak_floor"
+      }
+    }
+  ],
+  "lighting": {
+    "sky_preset": "overcast_soft",
+    "sun_elevation_deg": 45,
+    "sun_azimuth_deg": 160,
+    "sun_strength": 2.8,
+    "interior_lights": [
+      {
+        "light_id": "light_living_area",
+        "room_id": "room_living_dining",
+        "light_type": "AREA",
+        "position_xyz": [
+          1.5,
+          4.5,
+          2.95
+        ],
+        "target_xyz": [
+          1.5,
+          4.5,
+          0
+        ],
+        "power_watts": 110,
+        "color_temp_k": 3200,
+        "size_m": 1
+      },
+      {
+        "light_id": "light_master_point",
+        "room_id": "room_master_bed",
+        "light_type": "POINT",
+        "position_xyz": [
+          6,
+          4.5,
+          2.95
+        ],
+        "power_watts": 80,
+        "color_temp_k": 3000
+      }
+    ]
+  },
+  "cameras": [
+    {
+      "camera_id": "cam_apt_living_01",
+      "name": "Apt_Living_Wide",
+      "room_id": "room_living_dining",
+      "position_xyz": [
+        0.5,
+        0.6,
+        1.55
+      ],
+      "target_xyz": [
+        2.2,
+        3.8,
+        0.9
+      ],
+      "focal_length_mm": 24
+    },
+    {
+      "camera_id": "cam_apt_dining_01",
+      "name": "Apt_Dining_View",
+      "room_id": "room_living_dining",
+      "position_xyz": [
+        3.5,
+        5.4,
+        1.55
+      ],
+      "target_xyz": [
+        1.8,
+        3.5,
+        0.85
+      ],
+      "focal_length_mm": 28
+    },
+    {
+      "camera_id": "cam_apt_master_01",
+      "name": "Apt_Master_Chamfer",
+      "room_id": "room_master_bed",
+      "position_xyz": [
+        7.2,
+        5.2,
+        1.55
+      ],
+      "target_xyz": [
+        5.5,
+        2.5,
+        1
+      ],
+      "focal_length_mm": 24
+    }
+  ],
+  "scene_settings": {
+    "collections": {
+      "architecture": "01_Architecture",
+      "openings": "02_Openings",
+      "furniture": "03_Furniture",
+      "lighting_cameras": "04_Lighting_Cameras"
+    },
+    "wall_corner_join_rule": "CORNER_EXTERIOR_SQUARE_CAP",
+    "interchange_profile": "blender_and_3dsmax_fbx",
+    "pack_textures_in_blend": true
+  },
+  "export_requirements": {
+    "formats": [
+      "blend",
+      "glb",
+      "fbx"
+    ],
+    "fbx_options": {
+      "interchange_test_status": "unverified_tbd",
+      "axis_forward": null,
+      "axis_up": null,
+      "apply_unit_scale": true,
+      "embed_textures": true
+    },
+    "render_options": {
+      "enabled": true,
+      "engine": "CYCLES",
+      "quality_preset": "draft_review",
+      "resolution_w": 1600,
+      "resolution_h": 1200,
+      "samples": 64,
+      "image_format": "PNG",
+      "timeout_seconds": 600
+    }
+  }
+}

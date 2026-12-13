@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designoo.io/contracts/schemas/scene-manifest.v1.schema.json",
+  "title": "DESIGNOO Blender Scene Manifest v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "job_context",
+    "provenance_trace",
+    "units_and_axes",
+    "architecture",
+    "materials_library",
+    "assets_manifest",
+    "lighting",
+    "cameras",
+    "scene_settings",
+    "export_requirements"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "manifest_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Deterministic UUIDv5 derived from (project_id, version_id, alternative_id, dss_sha256, alternative_sha256)"
+    },
+    "job_context": { "$ref": "common.v1.schema.json#/$defs/ExpectedJobContext" },
+    "provenance_trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dss_storage_key",
+        "dss_sha256",
+        "alternative_storage_key",
+        "alternative_sha256",
+        "source_file_id",
+        "source_parser_engine",
+        "units_snapshot",
+        "coordinate_transformation",
+        "source_element_counts"
+      ],
+      "properties": {
+        "dss_storage_key": { "type": "string", "pattern": "^dss/[0-9a-fA-F\\-]+/[0-9a-fA-F\\-]+\\.json$" },
+        "dss_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "alternative_storage_key": { "type": "string", "pattern": "^alternatives/[0-9a-fA-F\\-]+/[0-9a-fA-F\\-]+\\.json$" },
+        "alternative_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "source_file_id": { "type": "string", "format": "uuid" },
+        "source_parser_engine": { "type": "string", "enum": ["ezdxf", "mock_fixture"] },
+        "units_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["confirmed_unit_label", "scale_factor_to_meters"],
+          "properties": {
+            "confirmed_unit_label": { "type": "string", "enum": ["mm", "cm", "m"] },
+            "scale_factor_to_meters": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "coordinate_transformation": {
+          "allOf": [
+            { "$ref": "common.v1.schema.json#/$defs/CoordinateTransformation" },
+            {
+              "properties": {
+                "source_units": { "type": "string", "enum": ["mm", "cm", "m"] },
+                "scale_factor": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          ]
+        },
+        "source_element_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["floors", "rooms", "walls", "doors", "windows", "columns"],
+          "properties": {
+            "floors": { "type": "integer", "minimum": 1 },
+            "rooms": { "type": "integer", "minimum": 1 },
+            "walls": { "type": "integer", "minimum": 0 },
+            "doors": { "type": "integer", "minimum": 0 },
+            "windows": { "type": "integer", "minimum": 0 },
+            "columns": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "units_and_axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units", "handedness", "up_axis", "forward_axis", "unit_scale"],
+      "properties": {
+        "units": { "type": "string", "const": "meters" },
+        "handedness": { "type": "string", "const": "right_handed" },
+        "up_axis": { "type": "string", "const": "Z" },
+        "forward_axis": { "type": "string", "const": "+Y" },
+        "unit_scale": { "type": "number", "const": 1.0 }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floors", "rooms", "walls", "openings", "columns"],
+      "properties": {
+        "floors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ManifestFloor" } },
+        "rooms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ManifestRoom" } },
+        "walls": { "type": "array", "items": { "$ref": "#/$defs/ManifestWall" } },
+        "openings": { "type": "array", "items": { "$ref": "#/$defs/ManifestOpening" } },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/ManifestColumn" } }
+      }
+    },
+    "materials_library": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["registry_material_id", "name", "base_color_hex", "roughness", "metallic"],
+        "properties": {
+          "registry_material_id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "minLength": 1 },
+          "base_color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+          "metallic": { "type": "number", "minimum": 0, "maximum": 1 },
+          "albedo_texture_key": { "oneOf": [{ "$ref": "common.v1.schema.json#/$defs/TextureStorageKey" }, { "type": "null" }] },
+          "normal_texture_key": { "oneOf": [{ "$ref": "common.v1.schema.json#/$defs/TextureStorageKey" }, { "type": "null" }] },
+          "uv_scale": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "assets_manifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "placement_id",
+          "asset_id",
+          "sku",
+          "instance_name",
+          "room_id",
+          "asset_storage_key",
+          "asset_format",
+          "transform",
+          "material_slot_overrides"
+        ],
+        "properties": {
+          "placement_id": { "type": "string", "minLength": 1 },
+          "asset_id": { "type": "string", "format": "uuid" },
+          "sku": { "type": "string", "pattern": "^[A-Z0-9_\\-]+$" },
+          "instance_name": { "type": "string", "pattern": "^[A-Za-z0-9_\\-]+$" },
+          "room_id": { "type": "string", "minLength": 1 },
+          "asset_storage_key": { "$ref": "common.v1.schema.json#/$defs/ModelStorageKey" },
+          "asset_format": { "type": "string", "enum": ["blend", "glb"] },
+          "transform": { "$ref": "common.v1.schema.json#/$defs/PlacementTransform" },
+          "material_slot_overrides": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sky_preset", "sun_elevation_deg", "sun_azimuth_deg", "sun_strength", "interior_lights"],
+      "properties": {
+        "sky_preset": { "type": "string", "enum": ["nishita_daylight", "overcast_soft", "warm_evening"] },
+        "sun_elevation_deg": { "type": "number", "minimum": 0, "maximum": 90 },
+        "sun_azimuth_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "sun_strength": { "type": "number", "minimum": 0 },
+        "interior_lights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["light_id", "room_id", "light_type", "position_xyz", "power_watts", "color_temp_k"],
+            "properties": {
+              "light_id": { "type": "string", "minLength": 1 },
+              "room_id": { "type": "string", "minLength": 1 },
+              "light_type": { "type": "string", "enum": ["AREA", "POINT", "SPOT"] },
+              "position_xyz": { "$ref": "common.v1.schema.json#/$defs/Point3D" },
+              "target_xyz": { "$ref": "common.v1.schema.json#/$defs/Point3D" },
+              "power_watts": { "type": "number", "minimum": 0 },
+              "color_temp_k": { "type": "number", "minimum": 2000, "maximum": 8000 },
+              "size_m": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "cameras": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["camera_id", "name", "room_id", "position_xyz", "target_xyz", "focal_length_mm"],
+        "properties": {
+          "camera_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_\\-]+$" },
+          "room_id": { "type": "string", "minLength": 1 },
+          "position_xyz": { "$ref": "common.v1.schema.json#/$defs/Point3D" },
+          "target_xyz": { "$ref": "common.v1.schema.json#/$defs/Point3D" },
+          "focal_length_mm": { "type": "number", "minimum": 16, "maximum": 85 }
+        }
+      }
+    },
+    "scene_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collections", "wall_corner_join_rule", "interchange_profile", "pack_textures_in_blend"],
+      "properties": {
+        "collections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["architecture", "openings", "furniture", "lighting_cameras"],
+          "properties": {
+            "architecture": { "type": "string", "const": "01_Architecture" },
+            "openings": { "type": "string", "const": "02_Openings" },
+            "furniture": { "type": "string", "const": "03_Furniture" },
+            "lighting_cameras": { "type": "string", "const": "04_Lighting_Cameras" }
+          }
+        },
+        "wall_corner_join_rule": { "type": "string", "const": "CORNER_EXTERIOR_SQUARE_CAP" },
+        "interchange_profile": { "type": "string", "enum": ["blender_and_3dsmax_fbx", "blender_only"] },
+        "pack_textures_in_blend": { "type": "boolean" }
+      }
+    },
+    "export_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formats", "fbx_options", "render_options"],
+      "properties": {
+        "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["blend", "glb", "fbx"] } },
+        "fbx_options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["interchange_test_status", "axis_forward", "axis_up", "apply_unit_scale", "embed_textures"],
+          "properties": {
+            "interchange_test_status": { "type": "string", "enum": ["unverified_tbd", "verified_3dsmax"] },
+            "axis_forward": { "type": ["string", "null"], "enum": ["-Z", "Y", "-Y", "Z", "X", "-X", null] },
+            "axis_up": { "type": ["string", "null"], "enum": ["Y", "Z", "-Y", "-Z", null] },
+            "apply_unit_scale": { "type": "boolean" },
+            "embed_textures": { "type": "boolean" }
+          }
+        },
+        "render_options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "engine", "quality_preset", "resolution_w", "resolution_h", "samples", "image_format", "timeout_seconds"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "engine": { "type": "string", "enum": ["CYCLES", "BLENDER_EEVEE_NEXT"] },
+            "quality_preset": { "type": "string", "enum": ["draft_review", "studio_review"] },
+            "resolution_w": { "type": "integer", "minimum": 640, "maximum": 3840 },
+            "resolution_h": { "type": "integer", "minimum": 480, "maximum": 2160 },
+            "samples": { "type": "integer", "minimum": 16, "maximum": 512 },
+            "image_format": { "type": "string", "enum": ["PNG", "WEBP"] },
+            "timeout_seconds": { "type": "integer", "minimum": 30, "maximum": 1800 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ManifestFloor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "floor_id", "source_dss_element_id", "source_dss_element_type",
+        "level_index", "elevation_m", "default_ceiling_height_m", "slab_thickness_m",
+        "original_confirmation_status", "provenance"
+      ],
+      "properties": {
+        "floor_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_type": { "type": "string", "const": "floor" },
+        "level_index": { "type": "integer" },
+        "elevation_m": { "type": "number" },
+        "default_ceiling_height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedCeilingHeightM" },
+        "slab_thickness_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedSlabThicknessM" },
+        "original_confirmation_status": { "$ref": "common.v1.schema.json#/$defs/ConfirmationStatus" },
+        "provenance": { "$ref": "common.v1.schema.json#/$defs/ElementProvenance" }
+      }
+    },
+    "ManifestRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room_id", "source_dss_element_id", "source_dss_element_type", "floor_id",
+        "name", "room_type", "boundary", "ceiling_height_m",
+        "wall_ids", "door_ids", "window_ids",
+        "floor_material_id", "ceiling_material_id",
+        "original_confirmation_status", "provenance"
+      ],
+      "properties": {
+        "room_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_type": { "type": "string", "const": "room" },
+        "floor_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "room_type": { "$ref": "common.v1.schema.json#/$defs/RoomType" },
+        "boundary": { "$ref": "common.v1.schema.json#/$defs/ConfirmedRoomBoundary" },
+        "ceiling_height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedCeilingHeightM" },
+        "wall_ids": { "type": "array", "items": { "type": "string" } },
+        "door_ids": { "type": "array", "items": { "type": "string" } },
+        "window_ids": { "type": "array", "items": { "type": "string" } },
+        "floor_material_id": { "type": "string", "minLength": 1 },
+        "ceiling_material_id": { "type": "string", "minLength": 1 },
+        "original_confirmation_status": { "$ref": "common.v1.schema.json#/$defs/ConfirmationStatus" },
+        "provenance": { "$ref": "common.v1.schema.json#/$defs/ElementProvenance" }
+      }
+    },
+    "ManifestWall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_id", "source_dss_element_id", "source_dss_element_type", "floor_id",
+        "geometry_type", "thickness_m", "height_m", "base_elevation_m", "layer_name",
+        "material_id", "original_confirmation_status", "provenance"
+      ],
+      "properties": {
+        "wall_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_type": { "type": "string", "const": "wall" },
+        "floor_id": { "type": "string", "minLength": 1 },
+        "geometry_type": { "type": "string", "enum": ["centerline_pair", "closed_polyline"] },
+        "start_xy": { "$ref": "common.v1.schema.json#/$defs/Point2D" },
+        "end_xy": { "$ref": "common.v1.schema.json#/$defs/Point2D" },
+        "polygon_xy": { "type": "array", "minItems": 4, "items": { "$ref": "common.v1.schema.json#/$defs/Point2D" } },
+        "thickness_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedWallThicknessM" },
+        "height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedWallHeightM" },
+        "base_elevation_m": { "type": "number" },
+        "is_exterior": { "type": "boolean" },
+        "layer_name": { "type": "string", "minLength": 1 },
+        "material_id": { "type": "string", "minLength": 1 },
+        "original_confirmation_status": { "$ref": "common.v1.schema.json#/$defs/ConfirmationStatus" },
+        "provenance": { "$ref": "common.v1.schema.json#/$defs/ElementProvenance" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["geometry_type"], "properties": { "geometry_type": { "const": "centerline_pair" } } },
+          "then": { "required": ["start_xy", "end_xy"], "not": { "required": ["polygon_xy"] } }
+        },
+        {
+          "if": { "required": ["geometry_type"], "properties": { "geometry_type": { "const": "closed_polyline" } } },
+          "then": { "required": ["polygon_xy"], "not": { "anyOf": [{ "required": ["start_xy"] }, { "required": ["end_xy"] }] } }
+        }
+      ]
+    },
+    "ManifestOpening": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_id",
+        "source_dss_element_id",
+        "source_dss_element_type",
+        "opening_type",
+        "floor_id",
+        "host_wall_id",
+        "center_xy",
+        "offset_along_wall_m",
+        "width_m",
+        "frame_material_id",
+        "original_confirmation_status",
+        "provenance"
+      ],
+      "properties": {
+        "opening_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_type": { "type": "string", "enum": ["door", "window"] },
+        "opening_type": { "type": "string", "enum": ["door", "window"] },
+        "floor_id": { "type": "string", "minLength": 1 },
+        "host_wall_id": { "type": "string", "minLength": 1 },
+        "center_xy": { "$ref": "common.v1.schema.json#/$defs/Point2D" },
+        "offset_along_wall_m": { "type": "number", "minimum": 0 },
+        "width_m": { "type": "object" },
+        "height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedDoorHeightM" },
+        "swing": { "$ref": "common.v1.schema.json#/$defs/ConfirmedDoorSwing" },
+        "sill_height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedWindowSillHeightM" },
+        "head_height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedWindowHeadHeightM" },
+        "window_type": { "type": "string", "enum": ["casement", "sliding", "fixed", "balcony_door", "unknown"] },
+        "block_name": { "type": ["string", "null"] },
+        "frame_material_id": { "type": "string", "minLength": 1 },
+        "original_confirmation_status": { "$ref": "common.v1.schema.json#/$defs/ConfirmationStatus" },
+        "provenance": { "$ref": "common.v1.schema.json#/$defs/ElementProvenance" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["opening_type"], "properties": { "opening_type": { "const": "door" } } },
+          "then": {
+            "properties": {
+              "source_dss_element_type": { "const": "door" },
+              "width_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedDoorWidthM" }
+            },
+            "required": ["height_m", "swing"],
+            "not": { "anyOf": [{ "required": ["sill_height_m"] }, { "required": ["head_height_m"] }, { "required": ["window_type"] }] }
+          }
+        },
+        {
+          "if": { "required": ["opening_type"], "properties": { "opening_type": { "const": "window" } } },
+          "then": {
+            "properties": {
+              "source_dss_element_type": { "const": "window" },
+              "width_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedWindowWidthM" }
+            },
+            "required": ["sill_height_m", "head_height_m", "window_type"],
+            "not": { "anyOf": [{ "required": ["height_m"] }, { "required": ["swing"] }] }
+          }
+        }
+      ]
+    },
+    "ManifestColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column_id", "source_dss_element_id", "source_dss_element_type", "floor_id",
+        "shape", "center_xy", "rotation_deg", "dimensions", "height_m",
+        "material_id", "original_confirmation_status", "provenance"
+      ],
+      "properties": {
+        "column_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_id": { "type": "string", "minLength": 1 },
+        "source_dss_element_type": { "type": "string", "const": "column" },
+        "floor_id": { "type": "string", "minLength": 1 },
+        "shape": { "type": "string", "enum": ["rectangular", "circular"] },
+        "center_xy": { "$ref": "common.v1.schema.json#/$defs/Point2D" },
+        "rotation_deg": { "type": "number", "minimum": -360, "maximum": 360 },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedColumnDimM" },
+            "depth_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedColumnDimM" },
+            "diameter_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedColumnDimM" }
+          }
+        },
+        "height_m": { "$ref": "common.v1.schema.json#/$defs/ConfirmedColumnHeightM" },
+        "material_id": { "type": "string", "minLength": 1 },
+        "original_confirmation_status": { "$ref": "common.v1.schema.json#/$defs/ConfirmationStatus" },
+        "provenance": { "$ref": "common.v1.schema.json#/$defs/ElementProvenance" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["shape"], "properties": { "shape": { "const": "rectangular" } } },
+          "then": { "properties": { "dimensions": { "required": ["width_m", "depth_m"], "not": { "required": ["diameter_m"] } } } }
+        },
+        {
+          "if": { "required": ["shape"], "properties": { "shape": { "const": "circular" } } },
+          "then": { "properties": { "dimensions": { "required": ["diameter_m"], "not": { "anyOf": [{ "required": ["width_m"] }, { "required": ["depth_m"] }] } } } }
+        }
+      ]
+    }
+  }
+}
