@@ -329,13 +329,17 @@ def _safe_read_ezdxf_doc(ezdxf_mod: Any, decoded_text: str) -> Any:
         ) from exc
 
 
-def inspect_dxf(
+def _load_and_inspect_dxf(
     source: DxfInput | bytes | bytearray | memoryview | Any,
     config: DxfInspectionConfig | None = None,
     *,
     ezdxf_module: Any | None = None,
-) -> DxfInspectionReport:
-    """Safely ingest and inspect an untrusted DXF payload without geometry extraction."""
+) -> tuple[DxfInspectionReport, Any | None]:
+    """Validate, single-parse, and inspect an untrusted DXF payload.
+
+    Returns ``(report, doc)`` where ``doc`` is ``None`` whenever validation,
+    parsing, version checks, or inspection resource limits reject the payload.
+    """
     cfg = config or DxfInspectionConfig()
     safe_name: str | None = (
         source.original_filename
@@ -347,39 +351,48 @@ def inspect_dxf(
     try:
         raw_bytes, safe_name = read_dxf_input(source, cfg)
     except DxfInputValidationError as exc:
-        return _rejected_report(
-            code=exc.code,
-            message=exc.message,
-            original_filename=None if exc.code == "DXF_UNSAFE_FILENAME" else safe_name,
-            details=exc.details,
+        return (
+            _rejected_report(
+                code=exc.code,
+                message=exc.message,
+                original_filename=None if exc.code == "DXF_UNSAFE_FILENAME" else safe_name,
+                details=exc.details,
+            ),
+            None,
         )
 
     try:
         preflight = preflight_dxf_bytes(raw_bytes, cfg)
     except DxfInputValidationError as exc:
-        return _rejected_report(
-            code=exc.code,
-            message=exc.message,
-            original_filename=safe_name,
-            file_size_bytes=len(raw_bytes),
-            file_sha256=sha256_hex(raw_bytes) if len(raw_bytes) > 0 else None,
-            dxf_format="binary" if exc.code == "DXF_UNSUPPORTED_BINARY_FORMAT" else "unknown",
-            details=exc.details,
+        return (
+            _rejected_report(
+                code=exc.code,
+                message=exc.message,
+                original_filename=safe_name,
+                file_size_bytes=len(raw_bytes),
+                file_sha256=sha256_hex(raw_bytes) if len(raw_bytes) > 0 else None,
+                dxf_format="binary" if exc.code == "DXF_UNSUPPORTED_BINARY_FORMAT" else "unknown",
+                details=exc.details,
+            ),
+            None,
         )
 
     version_info, version_diags = _evaluate_version(preflight.header_acadver, cfg)
     pre_units = _interpret_units(preflight.header_insunits, preflight.header_measurement)
     if any(d.severity == "error" for d in version_diags):
-        return DxfInspectionReport(
-            status="rejected",
-            primary_error_code=version_diags[0].code,
-            original_filename=safe_name,
-            file_size_bytes=preflight.file_size_bytes,
-            file_sha256=preflight.file_sha256,
-            dxf_format=preflight.dxf_format,
-            version=version_info,
-            units=pre_units,
-            diagnostics=tuple(sort_diagnostics(version_diags)),
+        return (
+            DxfInspectionReport(
+                status="rejected",
+                primary_error_code=version_diags[0].code,
+                original_filename=safe_name,
+                file_size_bytes=preflight.file_size_bytes,
+                file_sha256=preflight.file_sha256,
+                dxf_format=preflight.dxf_format,
+                version=version_info,
+                units=pre_units,
+                diagnostics=tuple(sort_diagnostics(version_diags)),
+            ),
+            None,
         )
 
     try:
@@ -391,16 +404,19 @@ def inspect_dxf(
             )
         doc = _safe_read_ezdxf_doc(ezdxf_mod, preflight.decoded_text)
     except DxfInputValidationError as exc:
-        return _rejected_report(
-            code=exc.code,
-            message=exc.message,
-            original_filename=safe_name,
-            file_size_bytes=preflight.file_size_bytes,
-            file_sha256=preflight.file_sha256,
-            dxf_format=preflight.dxf_format,
-            version=version_info,
-            units=pre_units,
-            details=exc.details,
+        return (
+            _rejected_report(
+                code=exc.code,
+                message=exc.message,
+                original_filename=safe_name,
+                file_size_bytes=preflight.file_size_bytes,
+                file_sha256=preflight.file_sha256,
+                dxf_format=preflight.dxf_format,
+                version=version_info,
+                units=pre_units,
+                details=exc.details,
+            ),
+            None,
         )
 
     try:
@@ -414,16 +430,19 @@ def inspect_dxf(
         units_info = _interpret_units(doc_insunits, doc_meas)
 
         if any(d.severity == "error" for d in doc_version_diags):
-            return DxfInspectionReport(
-                status="rejected",
-                primary_error_code=doc_version_diags[0].code,
-                original_filename=safe_name,
-                file_size_bytes=preflight.file_size_bytes,
-                file_sha256=preflight.file_sha256,
-                dxf_format=preflight.dxf_format,
-                version=version_info,
-                units=units_info,
-                diagnostics=tuple(sort_diagnostics(doc_version_diags)),
+            return (
+                DxfInspectionReport(
+                    status="rejected",
+                    primary_error_code=doc_version_diags[0].code,
+                    original_filename=safe_name,
+                    file_size_bytes=preflight.file_size_bytes,
+                    file_sha256=preflight.file_sha256,
+                    dxf_format=preflight.dxf_format,
+                    version=version_info,
+                    units=units_info,
+                    diagnostics=tuple(sort_diagnostics(doc_version_diags)),
+                ),
+                None,
             )
 
         diags: list[DxfDiagnostic] = list(doc_version_diags)
@@ -433,16 +452,19 @@ def inspect_dxf(
         layers_list: list[DxfLayerInfo] = []
         for layer in doc.layers:
             if len(layers_list) >= cfg.max_layers:
-                return _rejected_report(
-                    code="DXF_RESOURCE_LIMIT_EXCEEDED",
-                    message=f"Layer count exceeds configured max_layers={cfg.max_layers}",
-                    original_filename=safe_name,
-                    file_size_bytes=preflight.file_size_bytes,
-                    file_sha256=preflight.file_sha256,
-                    dxf_format=preflight.dxf_format,
-                    version=version_info,
-                    units=units_info,
-                    details={"limit": "max_layers", "max_layers": cfg.max_layers},
+                return (
+                    _rejected_report(
+                        code="DXF_RESOURCE_LIMIT_EXCEEDED",
+                        message=f"Layer count exceeds configured max_layers={cfg.max_layers}",
+                        original_filename=safe_name,
+                        file_size_bytes=preflight.file_size_bytes,
+                        file_sha256=preflight.file_sha256,
+                        dxf_format=preflight.dxf_format,
+                        version=version_info,
+                        units=units_info,
+                        details={"limit": "max_layers", "max_layers": cfg.max_layers},
+                    ),
+                    None,
                 )
             layer_name = str(getattr(layer.dxf, "name", "") if hasattr(layer, "dxf") else getattr(layer, "name", ""))
             is_on = _bool_attr(layer, "is_on", True)
@@ -498,7 +520,7 @@ def inspect_dxf(
             etype = str(entity.dxftype()).upper()
             limit_err = _record_entity_type(etype, in_modelspace=True)
             if limit_err is not None:
-                return limit_err
+                return limit_err, None
             msp_count += 1
 
         # Inspect block definitions (bounded)
@@ -507,16 +529,19 @@ def inspect_dxf(
         user_block_names: list[str] = []
         for block in doc.blocks:
             if len(blocks_list) >= cfg.max_blocks:
-                return _rejected_report(
-                    code="DXF_RESOURCE_LIMIT_EXCEEDED",
-                    message=f"Block count exceeds configured max_blocks={cfg.max_blocks}",
-                    original_filename=safe_name,
-                    file_size_bytes=preflight.file_size_bytes,
-                    file_sha256=preflight.file_sha256,
-                    dxf_format=preflight.dxf_format,
-                    version=version_info,
-                    units=units_info,
-                    details={"limit": "max_blocks", "max_blocks": cfg.max_blocks},
+                return (
+                    _rejected_report(
+                        code="DXF_RESOURCE_LIMIT_EXCEEDED",
+                        message=f"Block count exceeds configured max_blocks={cfg.max_blocks}",
+                        original_filename=safe_name,
+                        file_size_bytes=preflight.file_size_bytes,
+                        file_sha256=preflight.file_sha256,
+                        dxf_format=preflight.dxf_format,
+                        version=version_info,
+                        units=units_info,
+                        details={"limit": "max_blocks", "max_blocks": cfg.max_blocks},
+                    ),
+                    None,
                 )
             b_name = str(getattr(block, "name", ""))
             upper_b = b_name.upper()
@@ -534,7 +559,7 @@ def inspect_dxf(
                     etype = str(ent.dxftype()).upper()
                     limit_err = _record_entity_type(etype, in_modelspace=False)
                     if limit_err is not None:
-                        return limit_err
+                        return limit_err, None
                     b_entity_count += 1
                 user_block_names.append(b_name)
                 if is_xref:
@@ -567,7 +592,7 @@ def inspect_dxf(
                 etype = str(ent.dxftype()).upper()
                 limit_err = _record_entity_type(etype, in_modelspace=False)
                 if limit_err is not None:
-                    return limit_err
+                    return limit_err, None
                 paperspace_entity_total += 1
         paperspace_info = DxfPaperspaceInfo(
             layout_count=len(paperspace_names),
@@ -662,7 +687,7 @@ def inspect_dxf(
 
         sorted_diags = tuple(sort_diagnostics(diags))
         status = "ok_with_warnings" if any(d.severity == "warning" for d in sorted_diags) else "ok"
-        return DxfInspectionReport(
+        report = DxfInspectionReport(
             status=status,
             primary_error_code=None,
             original_filename=safe_name,
@@ -682,29 +707,47 @@ def inspect_dxf(
             paperspace=paperspace_info,
             diagnostics=sorted_diags,
         )
+        return report, doc
     except DxfInputValidationError as exc:
-        return _rejected_report(
-            code=exc.code,
-            message=exc.message,
-            original_filename=safe_name,
-            file_size_bytes=preflight.file_size_bytes,
-            file_sha256=preflight.file_sha256,
-            dxf_format=preflight.dxf_format,
-            version=version_info,
-            units=pre_units,
-            details=exc.details,
+        return (
+            _rejected_report(
+                code=exc.code,
+                message=exc.message,
+                original_filename=safe_name,
+                file_size_bytes=preflight.file_size_bytes,
+                file_sha256=preflight.file_sha256,
+                dxf_format=preflight.dxf_format,
+                version=version_info,
+                units=pre_units,
+                details=exc.details,
+            ),
+            None,
         )
     except Exception:
-        return _rejected_report(
-            code="DXF_INSPECTION_ERROR",
-            message="DXF inspection failed with an internal inspection error",
-            original_filename=safe_name,
-            file_size_bytes=preflight.file_size_bytes,
-            file_sha256=preflight.file_sha256,
-            dxf_format=preflight.dxf_format,
-            version=version_info,
-            units=pre_units,
+        return (
+            _rejected_report(
+                code="DXF_INSPECTION_ERROR",
+                message="DXF inspection failed with an internal inspection error",
+                original_filename=safe_name,
+                file_size_bytes=preflight.file_size_bytes,
+                file_sha256=preflight.file_sha256,
+                dxf_format=preflight.dxf_format,
+                version=version_info,
+                units=pre_units,
+            ),
+            None,
         )
+
+
+def inspect_dxf(
+    source: DxfInput | bytes | bytearray | memoryview | Any,
+    config: DxfInspectionConfig | None = None,
+    *,
+    ezdxf_module: Any | None = None,
+) -> DxfInspectionReport:
+    """Safely ingest and inspect an untrusted DXF payload without geometry extraction."""
+    report, _ = _load_and_inspect_dxf(source, config=config, ezdxf_module=ezdxf_module)
+    return report
 
 
 def inspect_dxf_or_raise(
