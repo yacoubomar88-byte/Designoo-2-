@@ -272,8 +272,16 @@ class TestTransformsLiveEzdxf(unittest.TestCase):
         )
         self.assertFalse(ell_partial.is_full_ellipse)
         self._assert_vec3_close(ell_partial.center_xyz, (0.01, 0.01, 0.005))
+        # P(1.5*pi) = ((1,1,0.5) + (0,-1,0)) * 0.01 = (0.01, 0.0, 0.005)
         self._assert_vec3_close(ell_partial.start_xyz, (0.01, 0.0, 0.005))
-        self._assert_vec3_close(ell_partial.end_xyz, (0.03, 0.01, 0.005))
+        # P(0.5*pi) = ((1,1,0.5) + (0,+1,0)) * 0.01 = (0.01, 0.02, 0.005); P(0) = (0.03, 0.01, 0.005) is midpoint
+        self._assert_vec3_close(ell_partial.end_xyz, (0.01, 0.02, 0.005))
+        mid_pt = (
+            ell_partial.center_xyz[0] + math.cos(0.0) * ell_partial.major_axis_xyz[0] + math.sin(0.0) * ell_partial.minor_axis_xyz[0],
+            ell_partial.center_xyz[1] + math.cos(0.0) * ell_partial.major_axis_xyz[1] + math.sin(0.0) * ell_partial.minor_axis_xyz[1],
+            ell_partial.center_xyz[2] + math.cos(0.0) * ell_partial.major_axis_xyz[2] + math.sin(0.0) * ell_partial.minor_axis_xyz[2],
+        )
+        self._assert_vec3_close(mid_pt, (0.03, 0.01, 0.005))
 
         # 4. Bulge segments: +1.0 CCW semicircle, -1.0 CW semicircle, and non-uniform promotion
         bulge_ccw = transform_bulge_segment_from_ocs((0.0, 0.0), (2.0, 0.0), 1.0, elevation=0.25)

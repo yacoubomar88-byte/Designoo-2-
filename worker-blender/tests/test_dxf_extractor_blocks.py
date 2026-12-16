@@ -466,7 +466,7 @@ class TestInsertBlockMinsertWithEzdxf(unittest.TestCase):
         self.assertIsInstance(p_nu.segments[1], PolylineEllipticalArcSegment)
         self.assertIsInstance(e_nu, ExtractedEllipsePrimitive)
         self.assertEqual(c_nu.provenance.diagnostic_codes, ("DXF_EXTRACTION_NON_UNIFORM_SCALE_CONVERTED",))
-        self.assertTrue(c_nu.provenance.transform_summary.is_non_uniform)
+        self.assertTrue(c_nu.provenance.transform_summary.has_non_uniform_scale)
 
         m_nu = ins_nonunif.matrix44()
         # Verify ellipse curve points match exact Matrix44 transform of local circle/arc/bulge-arc
@@ -506,7 +506,7 @@ class TestInsertBlockMinsertWithEzdxf(unittest.TestCase):
         self.assertIsInstance(p_mnu.segments[1], PolylineEllipticalArcSegment)
         self.assertIsInstance(e_mnu, ExtractedEllipsePrimitive)
         self.assertTrue(a_mnu.provenance.transform_summary.is_mirrored)
-        self.assertTrue(a_mnu.provenance.transform_summary.is_non_uniform)
+        self.assertTrue(a_mnu.provenance.transform_summary.has_non_uniform_scale)
 
         self._assert_pt_almost(a_mnu.start_xyz, tuple(m_mnu.transform((1.0, 0.0, 0.0))))
         self._assert_pt_almost(a_mnu.end_xyz, tuple(m_mnu.transform((0.0, 1.0, 0.0))))
@@ -920,7 +920,9 @@ class TestInsertBlockMinsertWithEzdxf(unittest.TestCase):
 
         rep = self._inspect_doc(doc, "resilience.dxf")
         bad_ins.dxf.xscale = float("nan")
-        bad_rows.dxf.row_count = 0
+        # Bypass ezdxf DXFNamespace.__setattr__ fixer (is_greater_zero -> 1) to simulate corrupt row_count=0 tag
+        bad_rows.dxf.__dict__["row_count"] = 0
+        self.assertEqual(bad_rows.dxf.row_count, 0)
         res = extract_dxf_geometry_from_document_or_raise(doc, rep)
 
         self.assertEqual(res.status, "ok_with_warnings")

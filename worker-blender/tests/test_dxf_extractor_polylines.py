@@ -811,7 +811,9 @@ class TestPolylineExtractionWithEzdxf(unittest.TestCase):
         res1 = extract_dxf_geometry_from_document(doc_mm, rep_mm)
         res2 = extract_dxf_geometry_from_document(doc_mm, rep_mm)
         self.assertEqual(res1.canonical_json(), res2.canonical_json())
-        self.assertEqual(res1.status, "ok_with_warnings")
+        self.assertEqual(res1.status, "ok")
+        self.assertEqual(res1.warnings, ())
+        self.assertIn("DXF_EXTRACTION_NONZERO_Z_DETECTED", [i.code for i in res1.infos])
         self.assertTrue(res1.units.scale_applied)
         self.assertEqual(res1.units.coordinate_unit, "meters")
 
