@@ -222,6 +222,9 @@ class TestUnitPolicyAndConfig(unittest.TestCase):
             unit_override_source="operator_prompt",
         )
         self.assertEqual(cfg.confirmed_unit_override, "feet")
+        self.assertEqual(cfg.tessellation_mode, "analytic_only")
+        self.assertFalse(cfg.include_paperspace)
+        DxfGeometryExtractionConfig(tessellation_mode="analytic_only", include_paperspace=False)
         with self.assertRaises(ValueError):
             DxfGeometryExtractionConfig(confirmed_unit_override="mm", unit_override_source="   ")
         with self.assertRaises(ValueError):
@@ -233,7 +236,13 @@ class TestUnitPolicyAndConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             DxfGeometryExtractionConfig(max_chord_error_m=0.0)
         with self.assertRaises(ValueError):
+            DxfGeometryExtractionConfig(tessellation_mode="analytic_with_tessellation")
+        with self.assertRaises(ValueError):
             DxfGeometryExtractionConfig(tessellation_mode="invalid")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            DxfGeometryExtractionConfig(include_paperspace=True)
+        with self.assertRaises(ValueError):
+            DxfGeometryExtractionConfig(include_paperspace="false")  # type: ignore[arg-type]
 
     def test_resolve_extraction_units_policy(self) -> None:
         # Known metric auto-confirms & scales to meters
@@ -466,6 +475,18 @@ class TestPrimitivesImmutabilityAndSerialization(unittest.TestCase):
         self.assertEqual(j1, j2)
         self.assertIn(DXF_GEOMETRY_SCHEMA_TAG, j1)
         self.assertIn("polyline_mode", j1)
+        self.assertTrue(prov.is_visible)
+        self.assertIs(prov.to_dict()["is_visible"], True)
+        hidden_prov = PrimitiveProvenance(
+            primitive_id="prim_7777777777777777",
+            entity_handle="7A",
+            entity_type="LINE",
+            source_layer="A-WALL",
+            resolved_layer="A-WALL",
+            is_visible=False,
+        )
+        self.assertFalse(hidden_prov.is_visible)
+        self.assertIs(hidden_prov.to_dict()["is_visible"], False)
 
     def test_invalid_primitive_and_result_invariants_rejected(self) -> None:
         prov = _sample_provenance()
@@ -473,6 +494,15 @@ class TestPrimitivesImmutabilityAndSerialization(unittest.TestCase):
             TransformSummary(is_identity=True, has_non_uniform_scale=False, is_mirrored=False, matrix44_row_major=(1.0,) * 15)
         with self.assertRaises(ValueError):
             PrimitiveProvenance(primitive_id="", entity_handle="1", entity_type="LINE", source_layer="0", resolved_layer="0")
+        with self.assertRaises(ValueError):
+            PrimitiveProvenance(
+                primitive_id="prim_8888888888888888",
+                entity_handle="1",
+                entity_type="LINE",
+                source_layer="0",
+                resolved_layer="0",
+                is_visible=0,  # type: ignore[arg-type]
+            )
         with self.assertRaises(ValueError):
             ExtractedPolylinePrimitive(is_3d=False, is_closed=False, segments=(), provenance=prov)
         with self.assertRaises(ValueError):

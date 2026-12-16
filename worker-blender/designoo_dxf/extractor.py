@@ -165,6 +165,7 @@ class _TraversalContext:
     attribs: Mapping[str, str] = field(default_factory=dict)
     active_block_stack_upper: tuple[str, ...] = ()
     depth: int = 0
+    parent_is_visible: bool = True
 
 
 class _BoundedHandleBucket:
@@ -271,6 +272,53 @@ def _extract_layer(entity: Any) -> str:
     return text if text else "0"
 
 
+def _validate_runtime_extraction_config(cfg: Any) -> None:
+    tess_mode = getattr(cfg, "tessellation_mode", None)
+    if tess_mode != "analytic_only":
+        raise ValueError(
+            f"Unsupported tessellation_mode: {tess_mode!r}; only 'analytic_only' is supported"
+        )
+    include_paperspace = getattr(cfg, "include_paperspace", False)
+    if not isinstance(include_paperspace, bool):
+        raise ValueError(f"include_paperspace must be a bool, got {type(include_paperspace).__name__}")
+    if include_paperspace:
+        raise ValueError("Unsupported configuration: include_paperspace=True is not supported")
+
+
+def _build_layer_visibility_lookup(
+    inspection: DxfInspectionReport,
+) -> tuple[dict[str, bool], dict[str, bool]]:
+    exact: dict[str, bool] = {}
+    upper: dict[str, bool] = {}
+    for layer in inspection.layers:
+        visible = bool(layer.is_on) and (not bool(layer.is_frozen))
+        exact[layer.name] = visible
+        upper[layer.name.upper()] = visible
+    return exact, upper
+
+
+def _is_layer_visible(
+    layer_name: str,
+    exact_map: Mapping[str, bool],
+    upper_map: Mapping[str, bool],
+) -> bool:
+    if layer_name in exact_map:
+        return exact_map[layer_name]
+    upper_name = layer_name.upper()
+    if upper_name in upper_map:
+        return upper_map[upper_name]
+    return True
+
+
+def _is_entity_invisible(dxf: Any) -> bool:
+    raw = _read_dxf_attr(dxf, "invisible", required=False, default=0)
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, int):
+        return raw != 0
+    raise _MalformedEntityError("DXF attribute 'invisible' must be an integer flag (0 or 1)")
+
+
 def _read_point3_field(dxf: Any, name: str) -> tuple[float, float, float]:
     raw = _read_dxf_attr(dxf, name, required=True)
     try:
@@ -374,6 +422,7 @@ def _make_provenance(
     extrusion_xyz: tuple[float, float, float],
     ctx: _TraversalContext | None = None,
     diagnostic_codes: tuple[str, ...] = (),
+    is_visible: bool = True,
 ) -> PrimitiveProvenance:
     traversal = ctx or _TraversalContext()
     merged_diags: list[str] = list(diagnostic_codes)
@@ -403,6 +452,7 @@ def _make_provenance(
         source_units=inspection.units.detected_unit_label,
         extrusion_xyz=extrusion_xyz,
         diagnostic_codes=tuple(merged_diags),
+        is_visible=is_visible,
     )
 
 
@@ -418,6 +468,7 @@ def _extract_line_primitive(
     wcs_transform_summary: TransformSummary,
     ctx: _TraversalContext,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> tuple[ExtractedLinePrimitive, bool]:
     start_raw = _read_point3_field(dxf, "start")
     end_raw = _read_point3_field(dxf, "end")
@@ -443,6 +494,7 @@ def _extract_line_primitive(
         extrusion_xyz=extrusion,
         ctx=ctx,
         diagnostic_codes=diag_codes,
+        is_visible=is_visible,
     )
     primitive = ExtractedLinePrimitive(
         start_xyz=start_xyz,
@@ -465,6 +517,7 @@ def _extract_point_primitive(
     wcs_transform_summary: TransformSummary,
     ctx: _TraversalContext,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> ExtractedPointPrimitive:
     location_raw = _read_point3_field(dxf, "location")
     extrusion = _read_extrusion_field(dxf)
@@ -479,6 +532,7 @@ def _extract_point_primitive(
         transform_summary=wcs_transform_summary,
         extrusion_xyz=extrusion,
         ctx=ctx,
+        is_visible=is_visible,
     )
     return ExtractedPointPrimitive(position_xyz=position_xyz, provenance=provenance)
 
@@ -496,6 +550,7 @@ def _extract_arc_primitive(
     wcs_transform_summary: TransformSummary,
     ctx: _TraversalContext,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> tuple[ExtractedArcPrimitive | ExtractedEllipsePrimitive, bool]:
     center_ocs = _read_point3_field(dxf, "center")
     radius = _read_positive_float_field(dxf, "radius")
@@ -528,6 +583,7 @@ def _extract_arc_primitive(
             transform_summary=wcs_transform_summary,
             extrusion_xyz=extrusion,
             ctx=ctx,
+            is_visible=is_visible,
         )
         return (
             ExtractedArcPrimitive(
@@ -557,6 +613,7 @@ def _extract_arc_primitive(
         extrusion_xyz=extrusion,
         ctx=ctx,
         diagnostic_codes=("DXF_EXTRACTION_NON_UNIFORM_SCALE_CONVERTED",),
+        is_visible=is_visible,
     )
     return (
         ExtractedEllipsePrimitive(
@@ -589,6 +646,7 @@ def _extract_circle_primitive(
     wcs_transform_summary: TransformSummary,
     ctx: _TraversalContext,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> tuple[ExtractedCirclePrimitive | ExtractedEllipsePrimitive, bool]:
     center_ocs = _read_point3_field(dxf, "center")
     radius = _read_positive_float_field(dxf, "radius")
@@ -617,6 +675,7 @@ def _extract_circle_primitive(
             transform_summary=wcs_transform_summary,
             extrusion_xyz=extrusion,
             ctx=ctx,
+            is_visible=is_visible,
         )
         return (
             ExtractedCirclePrimitive(
@@ -640,6 +699,7 @@ def _extract_circle_primitive(
         extrusion_xyz=extrusion,
         ctx=ctx,
         diagnostic_codes=("DXF_EXTRACTION_NON_UNIFORM_SCALE_CONVERTED",),
+        is_visible=is_visible,
     )
     return (
         ExtractedEllipsePrimitive(
@@ -672,6 +732,7 @@ def _extract_ellipse_primitive(
     wcs_transform_summary: TransformSummary,
     ctx: _TraversalContext,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> ExtractedEllipsePrimitive:
     center_wcs = _read_point3_field(dxf, "center")
     major_axis_wcs = _read_point3_field(dxf, "major_axis")
@@ -705,6 +766,7 @@ def _extract_ellipse_primitive(
         transform_summary=wcs_transform_summary,
         extrusion_xyz=extrusion,
         ctx=ctx,
+        is_visible=is_visible,
     )
     return ExtractedEllipsePrimitive(
         center_xyz=transformed.center_xyz,
@@ -879,6 +941,7 @@ def _extract_lwpolyline_primitive(
     started_at: float,
     max_processing_seconds: float,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> tuple[ExtractedPolylinePrimitive, bool, bool]:
     elevation_raw = _read_finite_float_field(dxf, "elevation", required=False, default=0.0)
     extrusion = _read_extrusion_field(dxf)
@@ -980,6 +1043,7 @@ def _extract_lwpolyline_primitive(
         extrusion_xyz=extrusion,
         ctx=ctx,
         diagnostic_codes=tuple(diag_codes),
+        is_visible=is_visible,
     )
     primitive = ExtractedPolylinePrimitive(
         is_3d=False,
@@ -1029,6 +1093,7 @@ def _extract_polyline_primitive(
     started_at: float,
     max_processing_seconds: float,
     ezdxf_module: Any,
+    is_visible: bool = True,
 ) -> tuple[ExtractedPolylinePrimitive, bool, bool]:
     poly_flags = _read_int_flag(dxf, "flags", default=0)
     smooth_type = _read_int_flag(dxf, "smooth_type", default=0)
@@ -1173,6 +1238,7 @@ def _extract_polyline_primitive(
             extrusion_xyz=extrusion,
             ctx=ctx,
             diagnostic_codes=tuple(diag_codes_2d),
+            is_visible=is_visible,
         )
         return (
             ExtractedPolylinePrimitive(
@@ -1228,6 +1294,7 @@ def _extract_polyline_primitive(
         extrusion_xyz=(0.0, 0.0, 1.0),
         ctx=ctx,
         diagnostic_codes=diag_codes_3d,
+        is_visible=is_visible,
     )
     return (
         ExtractedPolylinePrimitive(
@@ -1403,6 +1470,7 @@ def extract_dxf_geometry_from_document(
         raise TypeError(f"inspection must be a DxfInspectionReport, got {type(inspection).__name__}")
 
     cfg = config or DxfGeometryExtractionConfig()
+    _validate_runtime_extraction_config(cfg)
     units = resolve_extraction_units(
         inspection.units,
         confirmed_unit_override=cfg.confirmed_unit_override,
@@ -1512,6 +1580,7 @@ def extract_dxf_geometry_from_document(
 
     started_at = time.monotonic()
     max_handles = cfg.max_sample_handles_per_diagnostic
+    layer_exact_vis, layer_upper_vis = _build_layer_visibility_lookup(inspection)
 
     primitives: list[ExtractedPrimitive] = []
     unsupported_records: list[UnsupportedEntityRecord] = []
@@ -1634,6 +1703,7 @@ def extract_dxf_geometry_from_document(
                     column_count = _read_positive_int_field(dxf, "column_count", default=1)
                     row_spacing = _read_finite_float_field(dxf, "row_spacing", required=False, default=0.0)
                     column_spacing = _read_finite_float_field(dxf, "column_spacing", required=False, default=0.0)
+                    insert_invisible = _is_entity_invisible(dxf)
                 except _MalformedEntityError:
                     _bucket(malformed_buckets, etype).add(entity_handle)
                     continue
@@ -1752,6 +1822,11 @@ def extract_dxf_geometry_from_document(
 
                 next_root_block = ctx.root_block_name or block_name
                 next_active_stack = (*ctx.active_block_stack_upper, block_upper)
+                insert_is_visible = (
+                    ctx.parent_is_visible
+                    and (not insert_invisible)
+                    and _is_layer_visible(resolved_layer, layer_exact_vis, layer_upper_vis)
+                )
 
                 for row_idx in range(row_count):
                     for col_idx in range(column_count):
@@ -1793,6 +1868,7 @@ def extract_dxf_geometry_from_document(
                             attribs=merged_attribs,
                             active_block_stack_upper=next_active_stack,
                             depth=next_depth,
+                            parent_is_visible=insert_is_visible,
                         )
                         _traverse_entities(
                             block_entities,
@@ -1817,6 +1893,12 @@ def extract_dxf_geometry_from_document(
 
                 extracted: ExtractedPrimitive | None = None
                 try:
+                    entity_invisible = _is_entity_invisible(dxf)
+                    entity_is_visible = (
+                        ctx.parent_is_visible
+                        and (not entity_invisible)
+                        and _is_layer_visible(resolved_layer, layer_exact_vis, layer_upper_vis)
+                    )
                     if etype == "LINE":
                         extracted, is_zero_len = _extract_line_primitive(
                             dxf=dxf,
@@ -1829,6 +1911,7 @@ def extract_dxf_geometry_from_document(
                             wcs_transform_summary=wcs_transform_summary,
                             ctx=ctx,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                         if is_zero_len:
                             _bucket(degenerate_buckets, etype).add(entity_handle)
@@ -1844,6 +1927,7 @@ def extract_dxf_geometry_from_document(
                             wcs_transform_summary=wcs_transform_summary,
                             ctx=ctx,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                     elif etype == "ARC":
                         extracted, converted = _extract_arc_primitive(
@@ -1858,6 +1942,7 @@ def extract_dxf_geometry_from_document(
                             wcs_transform_summary=wcs_transform_summary,
                             ctx=ctx,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                         if converted:
                             _bucket(non_uniform_converted_buckets, etype).add(entity_handle)
@@ -1874,6 +1959,7 @@ def extract_dxf_geometry_from_document(
                             wcs_transform_summary=wcs_transform_summary,
                             ctx=ctx,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                         if converted:
                             _bucket(non_uniform_converted_buckets, etype).add(entity_handle)
@@ -1890,6 +1976,7 @@ def extract_dxf_geometry_from_document(
                             wcs_transform_summary=wcs_transform_summary,
                             ctx=ctx,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                     elif etype == "LWPOLYLINE":
                         extracted, saw_degen, saw_non_unif = _extract_lwpolyline_primitive(
@@ -1908,6 +1995,7 @@ def extract_dxf_geometry_from_document(
                             started_at=started_at,
                             max_processing_seconds=cfg.max_processing_seconds,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                         if saw_degen:
                             _bucket(degenerate_buckets, etype).add(entity_handle)
@@ -1931,6 +2019,7 @@ def extract_dxf_geometry_from_document(
                             started_at=started_at,
                             max_processing_seconds=cfg.max_processing_seconds,
                             ezdxf_module=ezdxf_module,
+                            is_visible=entity_is_visible,
                         )
                         if saw_degen:
                             _bucket(degenerate_buckets, etype).add(entity_handle)
@@ -2350,6 +2439,7 @@ def extract_dxf_geometry(
 ) -> DxfGeometryExtractionResult:
     """Single-parse DXF validation, inspection, and geometry extraction entry point."""
     cfg = config or DxfGeometryExtractionConfig()
+    _validate_runtime_extraction_config(cfg)
     inspection, doc = _load_and_inspect_dxf(
         source,
         config=cfg.inspection_config,

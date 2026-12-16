@@ -271,8 +271,14 @@ class DxfGeometryExtractionConfig:
                 raise ValueError(f"Unsupported confirmed_unit_override: {self.confirmed_unit_override!r}")
             if not isinstance(self.unit_override_source, str) or not self.unit_override_source.strip():
                 raise ValueError("unit_override_source must be a non-empty string when confirmed_unit_override is set")
-        if self.tessellation_mode not in ("analytic_only", "analytic_with_tessellation"):
-            raise ValueError(f"Unsupported tessellation_mode: {self.tessellation_mode!r}")
+        if self.tessellation_mode != "analytic_only":
+            raise ValueError(
+                f"Unsupported tessellation_mode: {self.tessellation_mode!r}; only 'analytic_only' is supported"
+            )
+        if not isinstance(self.include_paperspace, bool):
+            raise ValueError(f"include_paperspace must be a bool, got {type(self.include_paperspace).__name__}")
+        if self.include_paperspace:
+            raise ValueError("Unsupported configuration: include_paperspace=True is not supported")
         for int_name in (
             "max_block_depth",
             "max_expanded_entities",
@@ -490,12 +496,15 @@ class PrimitiveProvenance:
     source_units: str = "unitless"
     extrusion_xyz: Point3D = (0.0, 0.0, 1.0)
     diagnostic_codes: tuple[str, ...] = ()
+    is_visible: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.primitive_id, str) or not self.primitive_id:
             raise ValueError("primitive_id must be a non-empty string")
         if not isinstance(self.entity_type, str) or not self.entity_type:
             raise ValueError("entity_type must be a non-empty string")
+        if not isinstance(self.is_visible, bool):
+            raise ValueError(f"is_visible must be a bool, got {type(self.is_visible).__name__}")
         object.__setattr__(self, "block_path", tuple(self.block_path))
         object.__setattr__(self, "insert_handle_path", tuple(self.insert_handle_path))
         if self.minsert_grid_index is not None:
@@ -525,6 +534,7 @@ class PrimitiveProvenance:
             "source_units": self.source_units,
             "extrusion_xyz": list(self.extrusion_xyz),
             "diagnostic_codes": list(self.diagnostic_codes),
+            "is_visible": self.is_visible,
         }
 
 
